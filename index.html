@@ -1021,6 +1021,106 @@ body.booth-mode .modal{color:var(--ink)}body.booth-mode .modal .btn.ghost{color:
 .wface.back .tiny{opacity:.6;font-size:11px;line-height:1.2}
 .wface.back .wlogo{margin-top:6px;opacity:.55}
 @media (prefers-reduced-motion:reduce){.wflip{transition:none}}
+
+/* ---------- mobile pass (platform + booth) ---------- */
+.pill{white-space:nowrap}
+.gseg{max-width:100%;overflow-x:auto;scrollbar-width:none}.gseg::-webkit-scrollbar{display:none}
+.gseg a,.gseg button{white-space:nowrap;flex:none}
+.tabs{scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs .tab{white-space:nowrap;flex:none}
+.person .who span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){
+  .wrap{width:calc(100% - 32px)}
+  .page{padding:28px 0 72px}
+  .ev-head{grid-template-columns:72px 1fr;gap:14px 16px;align-items:start;margin-bottom:22px}
+  .ev-head .stamp{width:72px}
+  .ev-head h1{font-size:clamp(26px,8vw,34px);line-height:1.02;margin-bottom:10px}
+  .ev-head .meta{gap:6px}
+  .ev-head>div:nth-child(2) p{margin-left:-88px}
+  .ev-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .ev-actions .btn{justify-content:center}
+  .ev-actions .btn:only-child{grid-column:1/-1}
+  .tabs{margin:0 -16px 20px;padding:0 16px}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+  .ph .cap{font-size:12px;flex-wrap:wrap;gap:4px}
+  .ph .tools{opacity:1;top:8px;right:8px}
+  .rev-acts{flex-direction:column}
+  .gal-bar{flex-direction:column;align-items:stretch;gap:10px}
+  .gal-right{justify-content:space-between}
+  .rev-banner{padding:12px 14px;font-size:13px}
+  .journal-wrap{overflow-x:auto;margin:0 -16px;padding:0 16px 8px;-webkit-overflow-scrolling:touch}
+  .journal-wrap .journal{min-width:680px}
+  .journal-bar{flex-wrap:wrap}
+  .person{flex-wrap:wrap;padding:14px}
+  .person .acts{width:100%;justify-content:flex-end}
+  .person .acts:empty{display:none}
+  .share{grid-template-columns:1fr;justify-items:start}
+  .share>*{min-width:0;width:100%}
+  .copy-row{flex-wrap:wrap}.copy-row .input{flex:1 1 100%;min-width:0}.copy-row .btn{flex:1}
+  .settings .choice-grid{grid-template-columns:1fr 1fr}
+  .switch-row{gap:14px}
+  .ex-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+  .ex-card h3{font-size:17px;line-height:1.15}
+  .ex-intro h1{font-size:34px}
+  .toolbar{gap:10px}
+  .empty{padding:44px 18px}
+  .modal{width:calc(100% - 24px);padding:22px}
+}
+@media (max-width:760px){
+  .booth{min-height:100svh}
+  .bbar{padding:8px 10px;gap:8px}
+  .bbar .left{gap:4px;min-width:0;flex:1}
+  .bbar .back{padding:8px}
+  .bbar .back .lbl,.bgroup .lbl{display:none}
+  .bbar .ev{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .bctrl{gap:6px;flex-wrap:nowrap}
+  .ibtn{width:32px;height:32px;border-radius:8px}
+  .bbar .seg button{padding:5px 8px;font-size:12px}
+  .bmain{padding:8px;align-items:stretch}
+  .stage{width:100%;aspect-ratio:auto;height:calc(100svh - 66px);min-height:460px;border-radius:16px}
+  #view{object-fit:cover}
+  .shade.s,.legend,.cmark{display:none}
+  .carousel{top:56px;bottom:150px;width:84px;right:4px}
+  .fx{height:80px}.fx canvas{width:50px;height:50px}.fx span{font-size:11px}
+  .fname{right:96px}.fname b{font-size:34px}
+  .intensity{bottom:92px;gap:8px;padding:8px 12px;max-width:calc(100% - 120px)}
+  .intensity .bar{width:110px}.intensity .lbl{display:none}
+  .shutter{left:50%;right:auto!important;transform:translateX(-50%);bottom:18px!important;width:64px!important;height:64px!important}
+  .shutter i{width:48px!important;height:48px!important}
+  .fxbar{bottom:24px!important;left:12px!important;top:auto!important;grid-template-columns:auto!important;padding:6px!important}
+  .fxbar .fxl{display:none}
+  .fxbar .fxcol{display:flex!important;flex-direction:row;gap:6px}
+  .bhint{top:56px;font-size:13px;max-width:calc(100% - 24px);white-space:normal;text-align:center}
+  .bstep{top:12px;left:12px;font-size:12px}
+  .slots{top:12px}.slot{width:34px;height:26px}
+  .pick{padding:18px 14px 24px;gap:18px}
+  .pick-head h2{font-size:26px;margin:4px 0 8px}
+  .pick-help{font-size:12px;gap:6px}
+  .pick-grid,.pick-grid.many{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+  .pick-card{padding:12px 10px}
+  .pick-card .pick-vis,.pick-grid.many .pick-card .pick-vis{height:110px}
+  .pick-card .pick-vis canvas,.pick-grid.many .pick-card .pick-vis canvas{max-height:110px}
+  .pick-card b{font-size:14px}.pick-card small{font-size:11.5px}
+  .boverlay h2{font-size:30px}
+  .breview,.bedit{gap:22px;padding:8px 4px 24px}
+  .bside,.bedit-side{min-width:0;max-width:none;width:100%}
+  .bside h2{font-size:32px}
+  .bside .minicam,.bedit-side .minicam{display:none}
+  .strip-wrap{justify-content:center;width:100%}
+  .strip-wrap canvas,#strip{max-width:100%;max-height:62svh;width:auto;height:auto}
+  .bedit-prev{width:100%;display:flex;justify-content:center}
+  .bedit-prev canvas{max-height:55svh}
+  .tune{left:8px;right:8px;width:auto}
+}
+
+@media (max-width:640px){
+  .sec{padding:72px 0}
+  #about.sec{padding-top:40px}
+  .hx{padding-bottom:0}
+  .hx-row{height:calc(370px * var(--s))}
+  .nw-badge{display:none}
+}
+@media (max-width:760px){.pick{justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -1717,6 +1817,7 @@ function evHeader(ev, host) {
   </header>`;
 }
 
+const TOUCH = matchMedia("(pointer:coarse)").matches;
 const isPending = p => p.status === "pending";
 function visiblePhotos(ev, host) {
   if (host) return ev.photos;
@@ -1859,13 +1960,13 @@ function tJournal(ev, host) {
     ${host ? `<div class="journal-bar">
       <div class="seg" style="background:var(--white);border-color:var(--line)">${[["t-paper", "Lined"], ["t-grid", "Grid"], ["t-kraft", "Kraft"]].map(([k, l]) => `<button data-paper="${k}" class="${ev.paper === k ? "on" : ""}" style="color:var(--ink)">${l}</button>`).join("")}</div>
       <button class="btn ghost sm" id="addNote">Add a note</button></div>` : ""}</div>
-  ${ph.length || ev.notes.length ? `<div class="journal ${ev.paper || "t-paper"}" id="jr">
+  ${ph.length || ev.notes.length ? `<div class="journal-wrap"><div class="journal ${ev.paper || "t-paper"}" id="jr">
     <span class="title">${esc(ev.name)}</span>
     ${ph.map((p, i) => { const j = p.j || (p.j = { x: 4 + (i % 7) * 13.5, y: 18 + (Math.floor(i / 7) % 2) * 38 + (i % 2) * 4, r: (i * 37 % 11) - 5 });
       const [aw, ah] = String(p.ar || "3/4").split("/").map(Number), w = aw / ah < .6 ? 9 : 15;
       return `<div class="j-item stamp ${host ? "" : "ro"}" data-id="${p.id}" style="--w:${w}%;left:${j.x}%;top:${j.y}%;transform:rotate(${j.r}deg)">${i % 2 ? '<span class="tape"></span>' : ""}<div class="inner"><img data-img="${p.img}" alt=""></div></div>`; }).join("")}
     ${ev.notes.map(n => `<div class="j-note" data-note="${n.id}" style="left:${n.x}%;top:${n.y}%;transform:rotate(${n.r}deg)">${host ? `<button class="x" data-rm="${n.id}" aria-label="Remove note">✕</button>` : ""}<div ${host ? 'contenteditable="true"' : ""} spellcheck="false">${esc(n.text)}</div></div>`).join("")}
-  </div>` : `<div class="empty"><h3>Nothing to arrange yet</h3><p>Photos appear on the journal page as soon as they're added to the album.</p></div>`}`;
+  </div></div>` : `<div class="empty"><h3>Nothing to arrange yet</h3><p>Photos appear on the journal page as soon as they're added to the album.</p></div>`}`;
 }
 function bindJournal(ev, host) {
   const jr = $("#jr"); save();
@@ -2331,9 +2432,9 @@ function renderDesign(canvas, D, shots, meta, scale = 1) {
 function vBooth(id) {
   const acc = boothAccess(id), ev = acc.ev;
   const backHref = !id ? "#/" : acc.host ? `#/event/${id}` : `#/e/${id}`;
-  const bar = `<div class="bbar"><div class="left"><a class="back" href="${backHref}">${ICON.back} ${id ? "Back to album" : "Home"}</a><span class="ev">${ev ? esc(ev.name) : "KLIK booth"}</span></div>
+  const bar = `<div class="bbar"><div class="left"><a class="back" href="${backHref}">${ICON.back} <span class="lbl">${id ? "Back to album" : "Home"}</span></a><span class="ev">${ev ? esc(ev.name) : "KLIK booth"}</span></div>
     ${acc.ok ? `<div class="bctrl">
-      <div class="bgroup">Timer<div class="seg" id="timerSeg"><button data-v="3" class="on">3s</button><button data-v="5">5s</button></div></div>
+      <div class="bgroup"><span class="lbl">Timer</span><div class="seg" id="timerSeg"><button data-v="3" class="on">3s</button><button data-v="5">5s</button></div></div>
       <button class="ibtn" id="soundBtn" aria-label="Mute sounds" title="Sounds"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>
       <button class="ibtn" id="camBtn" aria-label="Turn camera off" title="Camera"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
       <button class="ibtn" id="helpBtn" aria-label="Show the hand controls tour" title="How it works"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5h.01"/></svg></button>
@@ -2380,7 +2481,7 @@ function vBooth(id) {
     <section class="breview" id="breview">
       <div class="strip-wrap" id="stripWrap"><canvas id="strip" class="stamp-shadow"></canvas></div>
       <div class="bside"><div class="minicam"><canvas width="240" height="180"></canvas><span>🤏 Slide to move · ✌️ Hold to choose</span></div><h2>Looking good</h2>
-        <p>Click any shot to retake it.${ev ? " When you're happy, publish it to the album." : " Download it or take another."}</p>
+        <p>${TOUCH ? "Tap" : "Click"} any shot to retake it.${ev ? " When you're happy, publish it to the album." : " Download it or take another."}</p>
         ${ev ? `<button class="btn red lg" id="pubBtn" data-gi>Publish to album</button>` : ""}
         <button class="btn ${ev ? "dark-ghost" : "light lg"}" id="saveBtn" data-gi>${ICON.down} Download</button>
         <button class="btn dark-ghost" id="editBtn" data-gi style="display:none">Edit design</button>
@@ -2491,6 +2592,12 @@ function boothInit(eventId) {
 
   /* hands: pinch ↕ = filter, pinch ↔ = strength, ✌️ = shoot. Each axis is held by one hand at a time. */
   const d2 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  // landmarks are relative to the full video; the canvas crops it to 4:3 and the stage may crop the canvas (portrait phones)
+  function toStage(x, y) {
+    const va = (video.videoWidth || 4) / (video.videoHeight || 3), ca = W / H, stg = $("#stage"), sa = stg ? stg.clientWidth / (stg.clientHeight || 1) : ca;
+    const fx1 = va > ca ? ca / va : 1, fy1 = va > ca ? 1 : va / ca, fx2 = sa < ca ? sa / ca : 1, fy2 = sa < ca ? 1 : ca / sa;
+    return [((x - (1 - fx1) / 2) / fx1 - (1 - fx2) / 2) / fx2, ((y - (1 - fy1) / 2) / fy1 - (1 - fy2) / 2) / fy2];
+  }
   const mk = el => ({ el, pinching: false, pin: 0, rel: 0, cx: null, cy: null, x0: 0, y0: 0, axis: null, startPos: 0, startAmt: 1, seen: false });
   const HANDS = { Left: mk($("#curA")), Right: mk($("#curB")) }, owner = { x: null, y: null };
   let peaceSince = 0, peaceFired = false, peaceHand = null; const dbg = {};
@@ -2503,7 +2610,7 @@ function boothInit(eventId) {
       const g = res.gestures?.[i]?.[0] || { categoryName: "None", score: 0 };
       const pd = d2(lm[4], lm[8]) / (d2(lm[0], lm[9]) || 1), mx = 1 - (lm[4].x + lm[8].x) / 2, my = (lm[4].y + lm[8].y) / 2;
       h.cx = h.cx === null ? mx : h.cx * .5 + mx * .5; h.cy = h.cy === null ? my : h.cy * .5 + my * .5;
-      h.el.style.left = h.cx * 100 + "%"; h.el.style.top = h.cy * 100 + "%"; h.el.classList.toggle("show", ["choose", "tutorial", "pick"].includes(state));
+      const [sxp, syp] = toStage(h.cx, h.cy); h.el.style.left = sxp * 100 + "%"; h.el.style.top = syp * 100 + "%"; h.el.classList.toggle("show", ["choose", "tutorial", "pick"].includes(state));
       if (!h.pinching) { h.pin = pd < SET.pinch ? h.pin + 1 : 0; if (h.pin >= 2 && (state === "choose" || state === "tutorial" || menuMode())) startPinch(h); }
       else { h.rel = pd > SET.pinch * 1.6 ? h.rel + 1 : 0; if (h.rel >= 2) endPinch(h); }
       if (h.pinching) updateDrag(h);
@@ -2585,7 +2692,7 @@ function boothInit(eventId) {
   function showPicker(step, title, help, items, backTo) {
     state = "pick"; cancelCountdown(); $("#stage").style.display = ""; $("#breview").classList.remove("show"); $("#bedit").classList.remove("show"); $("#tut").style.display = "none"; $("#pick").style.display = "flex"; $("#stage").classList.add("menu");
     setHint(""); $("#bstep").textContent = "";
-    $("#pickHead").innerHTML = `<p class="eyebrow">${step}</p><h2>${title}</h2><p class="pick-help"><span>🤏 ↔</span> Pinch and slide to move <span>✌️</span> Hold a peace sign to choose <em>or click</em></p>`;
+    $("#pickHead").innerHTML = `<p class="eyebrow">${step}</p><h2>${title}</h2><p class="pick-help"><span>🤏 ↔</span> Pinch and slide to move <span>✌️</span> Hold a peace sign to choose <em>or ${TOUCH ? "tap" : "click"}</em></p>`;
     $("#pickGrid").className = "pick-grid" + (items.length > 4 ? " many" : "");
     $("#pickGrid").innerHTML = (backTo ? `<button class="pick-card back" data-gi data-back><span class="pick-vis">←</span><b>Back</b><small>${backTo}</small></button>` : "") +
       items.map((it, i) => `<button class="pick-card" data-gi data-i="${i}" role="radio" aria-checked="false">${it.name === "Boomerang" ? `<em class="pick-tag">GIF</em>` : ""}<span class="pick-vis"><canvas data-prev></canvas></span><b>${it.name}</b><small>${it.sub}</small></button>`).join("");
@@ -2637,7 +2744,7 @@ function boothInit(eventId) {
     $("#tutBody").innerHTML = `<div class="tut-hand"><span class="tut-g">${s.g}</span>${s.ax ? `<span class="tut-ax ax-${s.ax === "↕" ? "y" : "x"}">${s.ax}</span>` : `<svg class="tut-ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="25"/></svg>`}</div>
       <div class="tut-copy"><p class="eyebrow">Step ${tutStep + 1} of 3</p><h3>${s.t}</h3>
         <div class="tut-way"><span class="tw-k">With your hand</span><span>${s.d}</span></div>
-        <div class="tut-way"><span class="tw-k">With your mouse</span><span>${s.m}</span><span class="tut-btns">${s.btn}</span></div>
+        <div class="tut-way"><span class="tw-k">${TOUCH ? "With touch" : "With your mouse"}</span><span>${TOUCH ? s.m.replace(/Click/g, "Tap").replace(/click/g, "tap") : s.m}</span><span class="tut-btns">${s.btn}</span></div>
         <div class="tut-foot"><button class="tut-next" id="tutNext">${tutStep < 2 ? "Next step" : "Finish tour"}</button></div></div>
       <div class="tut-ok" id="tutOk" aria-live="polite"></div>`;
     $$("[data-tf]", $("#tutBody")).forEach(b => b.onclick = () => selectFilter((current + +b.dataset.tf + FILTERS.length) % FILTERS.length));
