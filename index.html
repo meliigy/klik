@@ -1133,6 +1133,20 @@ body.booth-mode .modal{color:var(--ink)}body.booth-mode .modal .btn.ghost{color:
 .gptr.on i{transform:scale(.7)}
 .gptr.fire i{transform:scale(1.8);opacity:0;transition:transform .3s,opacity .3s}
 .gptr svg{filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
+
+/* WebGL card */
+.nw-gl{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none}
+.nw-stage.gl .nw-card{opacity:0;pointer-events:none;transition:opacity .4s}
+.nw-stage.gl{perspective:none;touch-action:pan-y}
+.nw-stage:focus-visible{outline:2px solid #fafafa;outline-offset:-6px;border-radius:24px}
+.nw-turn button.on{background:#fafafa;color:#141110}
+.nw-zoom{position:absolute;top:16px;right:16px;z-index:3;display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:14px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nw-zoom button{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fafafa}
+.nw-zoom button:hover{background:rgba(255,255,255,.14)}
+.nw-zoom button:focus-visible{outline:2px solid #fafafa;outline-offset:1px}
+@media (max-width:640px){.nw-zoom{top:10px;right:10px;flex-direction:row}.nw-zoom button{width:38px;height:38px}.nw-turn button{padding:9px 14px}}
+
+@media (max-width:640px){.nw-actions{position:sticky;bottom:0;z-index:5;margin:0 -16px -16px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to top,color-mix(in srgb,var(--th,#859774) 7%,#000) 70%,transparent)}}
 </style>
 </head>
 <body>
@@ -1590,7 +1604,7 @@ let draft = null;
 const BGS = [["Green","#859774"],["Coral","#d38960"],["Olive","#686849"],["Sky","#abb0ab"],["Sand","#9b8569"],["Sage","#c4d0bd"],["Teal","#5d8d98"],["Sunset","#c88161"],["Mist","#a2aab9"],["Black",""]];
 // Illustrations printed on the paper card. Only the wedding artwork exists so far.
 const ILLS = { party: { label: "Pink", src: "assets/new-event/illustration-party.png" }, wedding: { label: "Ink", src: "assets/new-event/illustration-wedding.png" }, none: { label: "No illustration" } };
-const WZ_STEPS = ["Cover", "Details", "Access", "Review"];
+const WZ_STEPS = ["Design", "Details", "Access", "Review"];
 function vNew() {
   if (!S.user) return redirect("#/signin?next=new");
   const first = !S.events.some(isOwner);
@@ -1598,7 +1612,7 @@ function vNew() {
   return `<div class="nw" style="--th:${BGS[draft.bg][1] || "#3a3a3a"}"><div class="nw-shell">
     <div class="nw-panel" role="region" aria-label="Card preview">
       <img class="nw-bg" id="pvBg" alt="" src="assets/new-event/bgfull-${draft.bg}.jpg">
-      <div class="nw-stage" id="pvStage" aria-hidden="true" data-cursor="Turn"><div class="nw-card" id="pvCard"><i class="nw-edge" style="transform:translateZ(-2.5px)"></i><i class="nw-edge" style="transform:translateZ(-2.0px)"></i><i class="nw-edge" style="transform:translateZ(-1.5px)"></i><i class="nw-edge" style="transform:translateZ(-1.0px)"></i><i class="nw-edge" style="transform:translateZ(-0.5px)"></i><i class="nw-edge" style="transform:translateZ(0.0px)"></i><i class="nw-edge" style="transform:translateZ(0.5px)"></i><i class="nw-edge" style="transform:translateZ(1.0px)"></i><i class="nw-edge" style="transform:translateZ(1.5px)"></i><i class="nw-edge" style="transform:translateZ(2.0px)"></i><i class="nw-edge" style="transform:translateZ(2.5px)"></i>
+      <div class="nw-stage" id="pvStage" tabindex="0" role="group" aria-roledescription="3D card" aria-label="Card preview. Drag to turn it, or use the arrow keys. Plus and minus zoom, 0 resets the view." data-cursor="Turn"><div class="nw-card" id="pvCard"><i class="nw-edge" style="transform:translateZ(-2.5px)"></i><i class="nw-edge" style="transform:translateZ(-2.0px)"></i><i class="nw-edge" style="transform:translateZ(-1.5px)"></i><i class="nw-edge" style="transform:translateZ(-1.0px)"></i><i class="nw-edge" style="transform:translateZ(-0.5px)"></i><i class="nw-edge" style="transform:translateZ(0.0px)"></i><i class="nw-edge" style="transform:translateZ(0.5px)"></i><i class="nw-edge" style="transform:translateZ(1.0px)"></i><i class="nw-edge" style="transform:translateZ(1.5px)"></i><i class="nw-edge" style="transform:translateZ(2.0px)"></i><i class="nw-edge" style="transform:translateZ(2.5px)"></i>
         <div class="nw-face nw-paper"><div class="nw-sheet">
           <p class="nw-title" id="pvTitle"></p>
           <img class="nw-art" id="pvArt" alt="" src="${ILLS.party.src}">
@@ -1612,7 +1626,8 @@ function vNew() {
         </div></div>
       </div></div>
       <img class="nw-badge" src="assets/new-event/badge-3d.png" alt="" width="75" height="69">
-      <div class="nw-turn"><span>Drag to turn</span><button type="button" data-turn="0,0">Front</button><button type="button" data-turn="-68,6">Side</button><button type="button" data-turn="180,0">Back</button></div>
+      <div class="nw-zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-zoom="reset" aria-label="Reset view" title="Reset view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+      <div class="nw-turn" role="group" aria-label="Card view"><span>Drag to turn</span><button type="button" data-view="front" data-turn="0,0" aria-pressed="false">Front</button><button type="button" data-view="side" data-turn="-80,10" aria-pressed="false">Side</button><button type="button" data-view="back" data-turn="180,0" aria-pressed="false">Back</button></div>
     </div>
     <div class="nw-main">
       <nav class="nw-prog" aria-label="Steps"><div class="bar"><i id="wzBar"></i></div>
@@ -1622,7 +1637,16 @@ function vNew() {
 }
 // Keeps the paper card in sync with the form without re-rendering the page (so typing keeps focus).
 const fmtTime = t => { const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+// The single description of the card that both faces are drawn from.
+function cardDesign() {
+  const d = draft, th = BGS[d.bg];
+  return { title: d.name || "", date: d.date ? fmtDate(d.date) : "",
+    theme: { name: th[0], color: th[1] || "", swatch: th[1] ? `assets/new-event/sw-${d.bg}.jpg` : "" },
+    illus: (ILLS[d.illus] && ILLS[d.illus].src) || "",
+    back: { note: d.desc || "", when: [d.date ? fmtDate(d.date) : "", d.time ? fmtTime(d.time) : ""].filter(Boolean).join(", "), where: (d.venue || "").trim(), hosts: (d.hosts || "").trim(), dress: (d.dress || "").trim() } };
+}
 function updatePreview() {
+  if (card3d.scene) card3d.scene.setDesign(cardDesign());
   const bar = $("#wzBar");
   if (bar) { const f = draft.step === 0 ? (1 + !!draft.name.trim() + !!draft.date) / 3 : 1; bar.style.width = ((draft.step + f) / WZ_STEPS.length * 100) + "%"; }
   const nw = $(".nw"); if (nw) nw.style.setProperty("--th", BGS[draft.bg][1] || "#3a3a3a");
@@ -1699,7 +1723,7 @@ const wzReview = first => `
   <div class="nw-head"><h1>Review your event</h1><p>The card on the left is what guests will see. You can change any of this later in Settings.</p></div>
   <div class="nw-fields">
     <div class="nw-summary">
-      ${[["Cover", `${esc(draft.name)}, ${BGS[draft.bg][0]} theme, ${ILLS[draft.illus].label.toLowerCase()} illustration`, 0],
+      ${[["Design", `${esc(draft.name)}, ${BGS[draft.bg][0]} theme, ${ILLS[draft.illus].label.toLowerCase()} illustration`, 0],
          ["Date", fmtDate(draft.date), 0],
          ["Description", draft.desc ? esc(draft.desc) : "None", 1],
          ["Time and place", [draft.time ? fmtTime(draft.time) : "", esc(draft.venue)].filter(Boolean).join(", ") || "Not set", 1],
@@ -1752,7 +1776,27 @@ function bindCard() {
   };
   card3d.turn = turnTo;
   st.ondblclick = () => turnTo(0, 0);
-  $$("[data-turn]").forEach(b => b.onclick = () => { const [y, x] = b.dataset.turn.split(",").map(Number); turnTo(y, x); });
+  $$("[data-turn]").forEach(b => b.onclick = () => { const [y, x] = b.dataset.turn.split(",").map(Number); card3d.turn(y, x); });
+  $$("[data-zoom]").forEach(b => b.onclick = () => { const s3 = card3d.scene; if (!s3) return; b.dataset.zoom === "in" ? s3.zoomBy(1.2) : b.dataset.zoom === "out" ? s3.zoomBy(1 / 1.2) : s3.reset(); });
+  upgradeCard(st);
+}
+// Swap the CSS card for the WebGL one once three.js, fonts and images are ready. The CSS card stays as the loading state and the fallback.
+const fontsReady = () => Promise.race([Promise.all([`80px "La Machine Company"`, `500 50px Caveat`, `400 18px "Fragment Mono"`, `600 28px Switzer`, `500 21px Switzer`].map(f => document.fonts.load(f).catch(() => {}))), new Promise(r => setTimeout(r, 2500))]);
+async function upgradeCard(st) {
+  if (card3d.scene) { card3d.scene.dispose(); card3d.scene = null; }
+  const setView = v => $$("[data-view]").forEach(b => { const on = b.dataset.view === v; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); });
+  try {
+    const mod = await import("./assets/js/card3d.js");
+    if (!st.isConnected || !mod.webglAvailable()) return;
+    const prevState = card3d.state;
+    const scene = await mod.createCardScene(st, { design: cardDesign(), fontsReady: fontsReady(), paperSrc: "assets/new-event/paper.png", logoSrc: logoImg("#141110").src, onView: setView, enter: !card3d.entered, initial: prevState });
+    if (!st.isConnected) { scene.dispose(); return; }
+    card3d.scene = scene; card3d.entered = true; st.classList.add("gl");
+    st.onpointerdown = st.onpointermove = st.onpointerup = st.onpointercancel = st.ondblclick = null;
+    card3d.turn = (y, x) => scene.turnTo(y, x);
+    const watch = () => { if (!st.isConnected) { card3d.state = scene.state(); if (card3d.scene === scene) card3d.scene = null; return; } card3d.state = scene.state(); setTimeout(watch, 400); }; watch();
+    if (draft && draft.step === 1) scene.turnTo(180, 0); else if (draft && draft.step > 1) scene.turnTo(0, 0);
+  } catch (e) { console.warn("3D card unavailable, using the CSS card", e); }
 }
 function bindNew() {
   const wz = $("#wz"); if (!wz) return;
