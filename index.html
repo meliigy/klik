@@ -986,6 +986,41 @@ body.booth-mode .modal{color:var(--ink)}body.booth-mode .modal .btn.ghost{color:
 .minicam span{position:absolute;left:8px;bottom:8px;font:400 11px var(--mono);letter-spacing:.04em;padding:4px 8px;border-radius:3px;background:rgba(20,17,16,.7);color:#F5F1EA}
 .breview [data-gi].gfocus{outline:none}
 @media (max-width:760px){.pick-grid{grid-template-columns:repeat(2,minmax(0,160px))}.tut{bottom:16px}.tut-body{grid-template-columns:64px 1fr}.tut-hand{width:64px;height:64px}.tut-g{font-size:30px}.shutter{width:54px;height:54px;right:14px;bottom:14px}.shutter i{width:40px;height:40px}}
+
+/* gallery filters, review, photo wall */
+.gal-bar{align-items:center}
+.gal-right{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gseg{display:inline-flex;background:var(--sand);border:1px solid var(--sand-2);border-radius:999px;padding:3px;gap:2px}
+.gseg a,.gseg button{display:inline-flex;align-items:center;gap:7px;padding:7px 14px;border-radius:999px;font-size:13px;color:var(--ink);opacity:.7;text-decoration:none;transition:background .15s,opacity .15s}
+.gseg a:hover,.gseg button:hover{opacity:1}
+.gseg .on{background:var(--ink);color:var(--cream);opacity:1}
+.gseg span{font-family:"Fragment Mono",monospace;font-size:11px;opacity:.7}
+.gseg a.warn:not(.on){color:#8a4b00;opacity:1}
+.gseg a.warn:not(.on) span{background:#F2C14E;color:var(--ink);border-radius:999px;padding:1px 7px;opacity:1}
+.rev-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:#FBEFD2;border:1px solid #EFD9A3;color:var(--ink);text-decoration:none;margin:-4px 0 24px;font-size:14px}
+.rev-banner span{font-size:13px;opacity:.75;text-decoration:underline;text-underline-offset:3px}
+.badge-wait{font-size:11px;padding:3px 8px;border-radius:999px;background:#FBEFD2;color:#7a4500;white-space:nowrap}
+.ph.rev{cursor:zoom-in}
+.rev-acts{display:flex;gap:8px;margin-top:10px}.rev-acts .btn{flex:1;justify-content:center}
+.wall{position:relative;margin:0 -10px;padding:6px 0 30px;user-select:none}
+.wall-row{position:relative}
+.wstring{position:absolute;left:0;top:0;width:100%;height:calc(100% - 40px);max-height:110px;overflow:visible;pointer-events:none}
+.wstring path{fill:none;stroke:#8C7B68;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.wcard{position:absolute;transform-origin:50% 0;transform:rotate(var(--r));cursor:grab;touch-action:none;perspective:900px;outline:none}
+.wcard.held{cursor:grabbing;z-index:5}
+.wcard:focus-visible .wflip{box-shadow:0 0 0 3px var(--ink)}
+.wcard .pin{position:absolute;left:50%;top:-12px;width:14px;height:26px;margin-left:-7px;border-radius:3px;background:linear-gradient(90deg,#c9a77c,#e6cfa8 45%,#b8925f);box-shadow:0 2px 3px rgba(0,0,0,.25);z-index:3}
+.wcard .pin::after{content:"";position:absolute;left:3px;right:3px;top:11px;height:2px;background:#8a6b45;border-radius:1px}
+.wflip{position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform:translateY(var(--lift,0))}
+.wcard.flipped .wflip{transform:translateY(var(--lift,0)) rotateY(180deg)}
+.wface{backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 10px 14px rgba(20,17,16,.18))}
+.wface.front .stamp .inner{aspect-ratio:var(--ar,3/4)}
+.wface.front img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.wface.back{position:absolute;inset:0;transform:rotateY(180deg);background:var(--card) url(assets/new-event/paper.png) center/cover;border:1px solid var(--rule);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:14px;text-align:center;font-size:13px;color:var(--ink)}
+.wface.back b{font-family:Caveat,cursive;font-size:24px;font-weight:600;line-height:1}
+.wface.back .tiny{opacity:.6;font-size:11px;line-height:1.2}
+.wface.back .wlogo{margin-top:6px;opacity:.55}
+@media (prefers-reduced-motion:reduce){.wflip{transition:none}}
 </style>
 </head>
 <body>
@@ -1447,7 +1482,7 @@ const WZ_STEPS = ["Cover", "Details", "Access", "Review"];
 function vNew() {
   if (!S.user) return redirect("#/signin?next=new");
   const first = !S.events.some(isOwner);
-  if (!draft) draft = { step: 0, name: "", date: "", desc: "", time: "", venue: "", hosts: S.user.name || "", dress: "", cover: "wedding", bg: 0, illus: "party", access: "open", window: "1d", public: false };
+  if (!draft) draft = { step: 0, name: "", date: "", desc: "", time: "", venue: "", hosts: S.user.name || "", dress: "", cover: "wedding", bg: 0, illus: "party", access: "open", window: "1d", public: false, review: false };
   return `<div class="nw" style="--th:${BGS[draft.bg][1] || "#3a3a3a"}"><div class="nw-shell">
     <div class="nw-panel" role="region" aria-label="Card preview">
       <img class="nw-bg" id="pvBg" alt="" src="assets/new-event/bgfull-${draft.bg}.jpg">
@@ -1541,6 +1576,8 @@ const wzAccess = () => `
     <div class="nw-field loose"><span class="nw-label">Upload window</span><p class="nw-head" style="margin:0"><span style="font-size:13px;color:var(--nw-muted)">How long guests can add photos, starting when you create the event.</span></p><div class="nw-choices">
       ${Object.entries(WINDOWS).map(([k, [l]]) => `<button type="button" class="nw-choice ${draft.window === k ? "on" : ""}" data-window="${k}" aria-pressed="${draft.window === k}"><b>${l}</b></button>`).join("")}
     </div></div>
+    <div class="nw-toggle"><div><b style="font-size:14px">Review photos first</b><p>Guest photos wait for your approval before they appear in the album.</p></div>
+      <button type="button" class="switch" role="switch" aria-checked="${!!draft.review}" id="wrev" aria-label="Review photos first"></button></div>
     <div class="nw-toggle"><div><b style="font-size:14px">Show in Explore</b><p>Anyone on KLIK can view this album. Guests are told before they publish.</p></div>
       <button type="button" class="switch" role="switch" aria-checked="${draft.public}" id="wpub" aria-label="Show in Explore"></button></div>
   </div></div>
@@ -1558,6 +1595,7 @@ const wzReview = first => `
          ["Dress code", esc(draft.dress) || "Not set", 1],
          ["Who can join", draft.access === "open" ? "Anyone with the link" : "Guests you approve", 2],
          ["Upload window", WINDOWS[draft.window][0], 2],
+         ["Photo review", draft.review ? "You approve each guest photo" : "Photos appear right away", 2],
          ["Visibility", draft.public ? "Shown in Explore" : "Private, link only", 2],
          ["Plan", "Free, up to 20 photos", -1]].map(([k, v, st]) => `<div><span>${k}</span><em>${v}</em>${st >= 0 ? `<button type="button" class="nw-edit" data-goto="${st}" aria-label="Edit ${k.toLowerCase()}">Edit</button>` : "<i></i>"}</div>`).join("")}
     </div>
@@ -1622,6 +1660,7 @@ function bindNew() {
   $$("[data-access]", wz).forEach(b => b.onclick = () => { draft.access = b.dataset.access; rerender(); });
   $$("[data-window]", wz).forEach(b => b.onclick = () => { draft.window = b.dataset.window; rerender(); });
   const p = $("#wpub"); if (p) p.onclick = () => { draft.public = !draft.public; rerender(); };
+  const rv = $("#wrev"); if (rv) rv.onclick = () => { draft.review = !draft.review; rerender(); };
   const n = $("[data-next]", wz); if (n) n.onclick = () => {
     keep();
     const errs = draft.step === 0 ? [["wn", !draft.name, "Give your event a name."], ["wd", !draft.date, "Pick the date of your event."]] : [];
@@ -1636,7 +1675,7 @@ function bindNew() {
   const pr = $("[data-prev]", wz); if (pr) pr.onclick = () => { keep(); draft.step--; rerender(); };
   const c = $("[data-create]", wz); if (c) c.onclick = () => {
     const ev = { id: uid(), ownerEmail: S.user.email, ownerName: S.user.name, name: draft.name, date: draft.date, desc: draft.desc, time: draft.time, venue: draft.venue, hosts: draft.hosts, dress: draft.dress, cover: draft.cover, bg: draft.bg, illus: draft.illus,
-      access: draft.access, window: draft.window, public: draft.public, createdAt: Date.now(), limit: 20, guests: [], photos: [], notes: [], paper: "t-paper" };
+      access: draft.access, window: draft.window, public: draft.public, review: !!draft.review, createdAt: Date.now(), limit: 20, guests: [], photos: [], notes: [], paper: "t-paper" };
     S.events.push(ev); save(); draft = null; toast("Event created"); location.hash = `#/event/${ev.id}/share`;
   };
 }
@@ -1651,7 +1690,8 @@ function vEvent(id, tab = "gallery") {
   const ev = getEv(id); if (!ev) return vNotFound();
   if (!isOwner(ev)) return redirect(`#/join/${id}`);
   const pending = ev.guests.filter(g => g.status === "pending");
-  const tabs = [["gallery", "Gallery"], ["journal", "Journal"], ["guests", "Guests"], ["requests", "Requests", pending.length], ["share", "Share"], ["settings", "Settings"]];
+  const waiting = ev.photos.filter(isPending).length;
+  const tabs = [["gallery", "Gallery", waiting], ["journal", "Journal"], ["guests", "Guests"], ["requests", "Requests", pending.length], ["share", "Share"], ["settings", "Settings"]];
   return `<div class="wrap page">
     <a class="crumb" href="#/dashboard">${ICON.back} Your events</a>
     ${evHeader(ev, true)}
@@ -1677,52 +1717,129 @@ function evHeader(ev, host) {
   </header>`;
 }
 
+const isPending = p => p.status === "pending";
 function visiblePhotos(ev, host) {
   if (host) return ev.photos;
   const me = S.me[ev.id];
-  return ev.photos.filter(p => p.visibility === "everyone" || p.by === me);
+  return ev.photos.filter(p => p.by === me || (p.visibility === "everyone" && !isPending(p)));
 }
-function tGallery(ev, host) {
-  const ph = visiblePhotos(ev, host);
-  if (!ph.length) return `<div class="empty"><div style="width:96px;margin:0 auto">${stampCover(ev.cover)}</div><h3>The album is empty</h3>
+const galQ = () => new URLSearchParams(location.hash.split("?")[1] || "");
+let galView = (() => { try { return localStorage.getItem("klik.galView") || "grid"; } catch { return "grid"; } })();
+function galList(ev, host, f) {
+  const me = host ? "host" : S.me[ev.id], base = visiblePhotos(ev, host);
+  if (f === "review" && host) return base.filter(isPending);
+  if (f === "mine") return base.filter(p => p.by === me);
+  return host ? base.filter(p => !isPending(p)) : base;
+}
+function tGallery(ev, host, forceF) {
+  const me = host ? "host" : S.me[ev.id], all = visiblePhotos(ev, host);
+  const waiting = host ? all.filter(isPending).length : 0;
+  let f = forceF || galQ().get("f") || "all"; if (f === "review" && !waiting) f = "all";
+  const ph = galList(ev, host, f), nMine = all.filter(p => p.by === me).length;
+  const base = host ? `#/event/${ev.id}/gallery` : `#/e/${ev.id}/gallery`;
+  if (!all.length) return `<div class="empty"><div style="width:96px;margin:0 auto">${stampCover(ev.cover)}</div><h3>The album is empty</h3>
     <p>${host ? "Share the invite link so guests can start adding photos, or take the first strip yourself." : "Be the first to add a photo strip."}</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">${host ? `<a class="btn ghost" href="#/event/${ev.id}/share">Invite guests</a>` : ""}<a class="btn primary" href="#/booth/${ev.id}">Add photos</a></div></div>`;
-  return `<div class="toolbar"><p class="muted small">${ph.length} photo${ph.length > 1 ? "s" : ""}${host ? " · Drag to reorder" : ""}</p>
-    ${host ? `<button class="btn ghost sm" id="dlAll">${ICON.down} Download all</button>` : ""}</div>
+  const filters = [["all", "All photos", all.length - waiting], ["mine", host ? "Yours" : "My photos", nMine]];
+  if (waiting) filters.push(["review", "Waiting for review", waiting]);
+  const bar = `<div class="toolbar gal-bar">
+    <div class="gseg" role="tablist" aria-label="Filter photos">${filters.map(([k, l, c]) => `<a role="tab" aria-selected="${f === k}" class="${f === k ? "on" : ""}${k === "review" ? " warn" : ""}" href="${base}${k === "all" ? "" : "?f=" + k}">${l}<span>${c}</span></a>`).join("")}</div>
+    <div class="gal-right">${f !== "review" ? `<div class="gseg" aria-label="Layout"><button data-gview="grid" class="${galView === "grid" ? "on" : ""}" aria-pressed="${galView === "grid"}">Grid</button><button data-gview="wall" class="${galView === "wall" ? "on" : ""}" aria-pressed="${galView === "wall"}">Wall</button></div>` : ""}
+    ${host && f !== "review" ? `<button class="btn ghost sm" id="dlAll">${ICON.down} Download all</button>` : ""}</div></div>`;
+  const banner = host && waiting && f !== "review" ? `<a class="rev-banner" href="${base}?f=review"><b>${waiting} photo${waiting > 1 ? "s" : ""} waiting for review</b><span>Guests can't see ${waiting > 1 ? "them" : "it"} until you approve. Review now</span></a>` : "";
+  if (!ph.length) return bar + banner + `<div class="empty"><h3>${f === "mine" ? (host ? "You haven't added photos yet" : "You haven't added photos yet") : "Nothing here yet"}</h3><p>${f === "mine" ? "Tap Add photos to take a photo or a strip. It shows up here and in the album." : "Approved photos appear here."}</p><a class="btn primary" href="#/booth/${ev.id}">Add photos</a></div>`;
+  if (f === "review") return bar + `<p class="muted small" style="margin:-6px 0 20px">Approve to add a photo to the album. Declining deletes it.</p>
   <div class="gallery" id="gal">${ph.map(p => `
-    <figure class="ph" data-id="${p.id}" ${host ? 'draggable="true"' : ""} tabindex="0" aria-label="Photo by ${esc(p.byName)}">
+    <figure class="ph rev" data-id="${p.id}" tabindex="0" aria-label="Photo by ${esc(p.byName)}">
+      <div class="stamp"><div class="inner" style="--ar:${p.ar || "3/4"}"><img data-img="${p.img}" alt="Photo strip by ${esc(p.byName)}"></div></div>
+      <figcaption class="cap"><span>${esc(p.byName)}</span><span class="tiny muted">${fmtClock(p.at)}</span></figcaption>
+      <div class="rev-acts"><button class="btn ghost sm" data-decline="${p.id}">Decline</button><button class="btn primary sm" data-approve="${p.id}">Approve</button></div>
+    </figure>`).join("")}</div>
+  ${ph.length > 1 ? `<div style="display:flex;justify-content:flex-end;margin-top:26px"><button class="btn primary" id="approveAll">Approve all ${ph.length}</button></div>` : ""}`;
+  if (galView === "wall") return bar + banner + `<p class="muted small" style="margin:-6px 0 6px">Drag a photo to swing it. Click to turn it over, double-click to open it.</p><div class="wall" id="wall" data-lenis-prevent-touch></div>`;
+  return bar + banner + `<div class="gallery" id="gal">${ph.map(p => `
+    <figure class="ph" data-id="${p.id}" ${host && f === "all" ? 'draggable="true"' : ""} tabindex="0" aria-label="Photo by ${esc(p.byName)}">
       <div class="stamp"><div class="inner" style="--ar:${p.ar || "3/4"}"><img data-img="${p.img}" alt="Photo strip by ${esc(p.byName)}"></div></div>
       ${host ? `<div class="tools"><button class="tool" data-vis="${p.id}" title="${p.visibility === "admin" ? "Show to everyone" : "Hide from guests"}" aria-label="Change visibility">${p.visibility === "admin" ? ICON.eye : ICON.lock}</button><button class="tool" data-del="${p.id}" title="Delete photo" aria-label="Delete photo">${ICON.trash}</button></div>` : ""}
-      <figcaption class="cap"><span>${esc(p.byName)}</span>${p.visibility === "admin" ? `<span class="badge-admin">${ICON.lock} Host only</span>` : ""}</figcaption>
+      <figcaption class="cap"><span>${f === "mine" ? fmtClock(p.at) : esc(p.byName)}</span>${photoBadge(p)}</figcaption>
     </figure>`).join("")}</div>`;
 }
+const fmtClock = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const photoBadge = p => isPending(p) ? `<span class="badge-wait">Waiting for host</span>` : p.visibility === "admin" ? `<span class="badge-admin">${ICON.lock} Host only</span>` : "";
+
+/* photo wall: photos pinned on sagging strings, swing on drag, flip on click */
+function bindWall(ev, host, list) {
+  const wall = $("#wall"); if (!wall) return;
+  const W = wall.clientWidth || 900, sm = W < 640, gap = sm ? 16 : 36, pad = sm ? 12 : 40, k = sm ? .72 : 1, reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dims = p => { const [aw, ah] = String(p.ar || "3/4").split("/").map(Number), r = aw / ah, w = Math.round((r < .6 ? 108 : r > 1.2 ? 190 : 150) * k); return { w, h: Math.round(w / r) + 22 }; };
+  const rows = []; let row = [], used = pad;
+  list.forEach(p => { const d = dims(p); if (row.length && used + d.w + gap > W - pad) { rows.push(row); row = []; used = pad; } row.push({ p, ...d }); used += d.w + gap; });
+  if (row.length) rows.push(row);
+  wall.innerHTML = rows.map((r, ri) => {
+    const tot = r.reduce((a, c) => a + c.w, 0) + gap * (r.length - 1), sag = Math.min(46, 16 + r.length * 5);
+    let x = (W - tot) / 2; const H = Math.max(...r.map(c => c.h)) + sag + 70;
+    const cards = r.map((c, i) => { const cx = x + c.w / 2, t = cx / W, y = 18 + sag * 4 * t * (1 - t); const rot = ((ri * 7 + i * 13) % 9) - 4;
+      const out = `<div class="wcard" data-id="${c.p.id}" tabindex="0" role="button" aria-label="Photo by ${esc(c.p.byName)}. Press Enter to turn it over." style="left:${x}px;top:${y}px;width:${c.w}px;--r:${rot}deg">
+        <span class="pin" aria-hidden="true"></span>
+        <div class="wflip"><div class="wface front"><div class="stamp"><div class="inner" style="--ar:${c.p.ar || "3/4"}"><img data-img="${c.p.img}" alt=""></div></div></div>
+        <div class="wface back"><span class="tiny">${esc(ev.name)}</span><b>${esc(c.p.byName)}</b><span>${fmtClock(c.p.at)}</span>${photoBadge(c.p)}<span class="wlogo">${logoSvg(14)}</span></div></div></div>`;
+      x += c.w + gap; return out; }).join("");
+    return `<div class="wall-row" style="height:${H}px"><svg class="wstring" viewBox="0 0 ${W} ${sag + 40}" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q ${W / 2} ${14 + sag * 2} ${W} 14"/></svg>${cards}</div>`;
+  }).join("");
+  hydrate(wall);
+  $$(".wcard", wall).forEach(card => {
+    let sx = 0, sy = 0, moved = false, rot = 0, raf = 0, vel = 0, base = parseFloat(card.style.getPropertyValue("--r"));
+    const set = a => card.style.transform = `rotate(${base + a}deg)`;
+    const spring = () => { cancelAnimationFrame(raf); if (reduce) return set(rot = 0);
+      const step = () => { vel = vel * .9 - rot * .06; rot += vel; set(rot); if (Math.abs(rot) > .05 || Math.abs(vel) > .05) raf = requestAnimationFrame(step); else set(rot = 0); }; raf = requestAnimationFrame(step); };
+    card.addEventListener("pointerdown", e => { if (e.button) return; cancelAnimationFrame(raf); sx = e.clientX; sy = e.clientY; moved = false; card.setPointerCapture(e.pointerId); card.classList.add("held"); });
+    card.addEventListener("pointermove", e => { if (!card.classList.contains("held")) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; const n = Math.max(-38, Math.min(38, dx * .35)); vel = n - rot; rot = n; set(rot); card.style.setProperty("--lift", Math.max(0, Math.min(14, dy * .15)) + "px"); });
+    const up = () => { if (!card.classList.contains("held")) return; card.classList.remove("held"); card.style.setProperty("--lift", "0px"); if (moved) spring(); else card.classList.toggle("flipped"); };
+    card.addEventListener("pointerup", up); card.addEventListener("pointercancel", up);
+    card.addEventListener("dblclick", () => lightbox(ev, card.dataset.id, host, list));
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); card.classList.toggle("flipped"); } if (e.key === "o") lightbox(ev, card.dataset.id, host, list); });
+    card.addEventListener("pointerenter", () => { if (!card.classList.contains("held") && !reduce) { vel += 2.2; spring(); } });
+  });
+}
 function bindGallery(ev, host) {
+  $$("[data-gview]").forEach(b => b.onclick = () => { galView = b.dataset.gview; try { localStorage.setItem("klik.galView", galView); } catch {} rerender(); });
+  const f = galQ().get("f") || (location.hash.includes("/mine") ? "mine" : "all");
+  const list = galList(ev, host, f);
+  if (host) {
+    const dl = $("#dlAll"); if (dl) dl.onclick = async () => { for (const [i, p] of list.entries()) { const v = await getImg(p.img); if (v) download(v, `${slug(ev.name)}-${i + 1}.jpg`); await new Promise(r => setTimeout(r, 250)); } };
+    const approve = id => { const p = ev.photos.find(x => x.id === id); if (p) delete p.status; };
+    $$("[data-approve]").forEach(b => b.onclick = () => { approve(b.dataset.approve); save(); toast("Photo approved"); rerender(); });
+    $$("[data-decline]").forEach(b => b.onclick = () => confirmBox("Decline this photo?", "It will be deleted and the guest won't see it in the album.", "Decline and delete", () => {
+      const p = ev.photos.find(x => x.id === b.dataset.decline); ev.photos = ev.photos.filter(x => x !== p); save(); delImg(p.img); toast("Photo declined"); rerender(); }));
+    const aa = $("#approveAll"); if (aa) aa.onclick = () => { const n = ev.photos.filter(isPending).length; ev.photos.filter(isPending).forEach(p => delete p.status); save(); toast(`${n} photos approved`); location.hash = `#/event/${ev.id}/gallery`; };
+  }
+  if ($("#wall")) return bindWall(ev, host, list);
   const gal = $("#gal"); if (!gal) return;
   hydrate(gal);
-  $$(".ph", gal).forEach(f => {
-    f.addEventListener("click", e => { if (e.target.closest(".tool")) return; lightbox(ev, f.dataset.id, host); });
-    f.addEventListener("keydown", e => { if (e.key === "Enter" && !e.target.closest(".tool")) lightbox(ev, f.dataset.id, host); });
+  $$(".ph", gal).forEach(fg => {
+    fg.addEventListener("click", e => { if (e.target.closest(".tool,.rev-acts")) return; lightbox(ev, fg.dataset.id, host, list); });
+    fg.addEventListener("keydown", e => { if (e.key === "Enter" && !e.target.closest(".tool,.rev-acts")) lightbox(ev, fg.dataset.id, host, list); });
   });
   if (!host) return;
   $$("[data-del]", gal).forEach(b => b.onclick = () => confirmBox("Delete this photo?", "It will be removed from the album for everyone. This can't be undone.", "Delete photo", () => {
     const p = ev.photos.find(x => x.id === b.dataset.del); ev.photos = ev.photos.filter(x => x !== p); save(); delImg(p.img); toast("Photo deleted"); rerender(); }));
   $$("[data-vis]", gal).forEach(b => b.onclick = () => { const p = ev.photos.find(x => x.id === b.dataset.vis); p.visibility = p.visibility === "admin" ? "everyone" : "admin"; save(); toast(p.visibility === "admin" ? "Hidden from guests" : "Visible to everyone"); rerender(); });
-  const dl = $("#dlAll"); if (dl) dl.onclick = async () => { for (const [i, p] of ev.photos.entries()) { const v = await getImg(p.img); if (v) download(v, `${slug(ev.name)}-${i + 1}.jpg`); await new Promise(r => setTimeout(r, 250)); } };
   // reorder by drag
   let dragId = null;
-  $$(".ph", gal).forEach(f => {
-    f.addEventListener("dragstart", () => { dragId = f.dataset.id; f.classList.add("dragging"); });
-    f.addEventListener("dragend", () => { f.classList.remove("dragging"); $$(".drop-before", gal).forEach(x => x.classList.remove("drop-before")); });
-    f.addEventListener("dragover", e => { e.preventDefault(); $$(".drop-before", gal).forEach(x => x.classList.remove("drop-before")); if (f.dataset.id !== dragId) f.classList.add("drop-before"); });
-    f.addEventListener("drop", e => { e.preventDefault(); if (!dragId || dragId === f.dataset.id) return;
+  $$(".ph[draggable]", gal).forEach(fg => {
+    fg.addEventListener("dragstart", () => { dragId = fg.dataset.id; fg.classList.add("dragging"); });
+    fg.addEventListener("dragend", () => { fg.classList.remove("dragging"); $$(".drop-before", gal).forEach(x => x.classList.remove("drop-before")); });
+    fg.addEventListener("dragover", e => { e.preventDefault(); $$(".drop-before", gal).forEach(x => x.classList.remove("drop-before")); if (fg.dataset.id !== dragId) fg.classList.add("drop-before"); });
+    fg.addEventListener("drop", e => { e.preventDefault(); if (!dragId || dragId === fg.dataset.id) return;
       const from = ev.photos.findIndex(p => p.id === dragId), [m] = ev.photos.splice(from, 1);
-      ev.photos.splice(ev.photos.findIndex(p => p.id === f.dataset.id), 0, m); save(); rerender(); });
+      ev.photos.splice(ev.photos.findIndex(p => p.id === fg.dataset.id), 0, m); save(); rerender(); });
   });
 }
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "klik";
 function download(href, name) { const a = document.createElement("a"); a.href = href; a.download = name; a.click(); }
-async function lightbox(ev, id, host) {
-  const list = visiblePhotos(ev, host); let i = list.findIndex(p => p.id === id);
+async function lightbox(ev, id, host, given) {
+  const list = given || visiblePhotos(ev, host); let i = list.findIndex(p => p.id === id);
   const lb = document.createElement("div"); lb.className = "lightbox"; lb.setAttribute("role", "dialog");
   const show = async () => { const p = list[i]; lb.innerHTML = `<img src="${await getImg(p.img) || ""}" alt="Photo by ${esc(p.byName)}">
     <div class="bar"><button class="btn dark-ghost sm" data-p ${i === 0 ? "disabled" : ""}>Previous</button><span>${esc(p.byName)} · ${i + 1} of ${list.length}</span>
@@ -1737,7 +1854,7 @@ async function lightbox(ev, id, host) {
 
 /* ---------- journal ---------- */
 function tJournal(ev, host) {
-  const ph = visiblePhotos(ev, host);
+  const ph = visiblePhotos(ev, host).filter(p => !isPending(p));
   return `<div class="toolbar"><p class="muted small">${host ? "Drag photos and notes to arrange the page. Changes save automatically." : "Arranged by the host."}</p>
     ${host ? `<div class="journal-bar">
       <div class="seg" style="background:var(--white);border-color:var(--line)">${[["t-paper", "Lined"], ["t-grid", "Grid"], ["t-kraft", "Kraft"]].map(([k, l]) => `<button data-paper="${k}" class="${ev.paper === k ? "on" : ""}" style="color:var(--ink)">${l}</button>`).join("")}</div>
@@ -1835,6 +1952,7 @@ function tSettings(ev) {
       <button class="choice wide ${ev.access === "approval" ? "on" : ""}" data-sacc="approval"><b>Guests you approve</b><span>Review each request first.</span></button></div></div>
     <div><div class="group-h">Upload window</div><p class="small muted" style="margin-bottom:12px">${timeLeft(ev)}. Changing it counts from when the event was created.</p>
       <div class="choice-grid">${Object.entries(WINDOWS).map(([k, [l]]) => `<button class="choice ${ev.window === k ? "on" : ""}" data-swin="${k}"><b>${l}</b></button>`).join("")}</div></div>
+    <div class="switch-row"><div><b>Review photos first</b><p class="small muted">Guest photos wait in the gallery until you approve them. Your own photos go straight in.</p></div><button class="switch" role="switch" aria-checked="${!!ev.review}" id="srev" aria-label="Review photos first"></button></div>
     <div class="switch-row"><div><b>Show in Explore</b><p class="small muted">Anyone on KLIK can view photos shared with everyone.</p></div><button class="switch" role="switch" aria-checked="${ev.public}" id="spub" aria-label="Show in Explore"></button></div>
     <div class="switch-row"><div><b>Blur faces of children</b><p class="small muted">Optional protection for family events. Coming in the next version.</p></div><button class="switch" role="switch" aria-checked="false" disabled aria-label="Blur faces of children"></button></div>
     <div><div class="group-h" style="color:var(--red)">Delete event</div><div class="switch-row"><p class="small muted">Deletes the event, its guests and all ${ev.photos.length} photos. This can't be undone.</p><button class="btn red sm" id="delEv">Delete event</button></div></div>
@@ -1845,6 +1963,9 @@ function bindSettings(ev) {
   $$("[data-sfil]").forEach(b => b.onclick = () => { ev.filter = b.dataset.sfil; save(); toast(ev.filter ? `Event filter set to ${ev.filter}` : "Guests choose their own filter"); rerender(); });
   $$("[data-sacc]").forEach(b => b.onclick = () => { ev.access = b.dataset.sacc; save(); toast("Access updated"); rerender(); });
   $$("[data-swin]").forEach(b => b.onclick = () => { ev.window = b.dataset.swin; save(); toast("Upload window updated"); rerender(); });
+  $("#srev").onclick = () => { ev.review = !ev.review; let n = 0;
+    if (!ev.review) ev.photos.filter(isPending).forEach(p => { delete p.status; n++; });
+    save(); toast(ev.review ? "Guest photos now wait for your approval" : n ? `Review off. ${n} waiting photo${n > 1 ? "s" : ""} added to the album` : "Guest photos appear right away"); rerender(); };
   $("#spub").onclick = () => { ev.public = !ev.public; save(); toast(ev.public ? "Shown in Explore" : "Hidden from Explore"); rerender(); };
   $("#delEv").onclick = () => confirmBox(`Delete ${esc(ev.name)}?`, `All ${ev.photos.length} photos and the guest list will be deleted for good.`, "Delete event", () => {
     ev.photos.forEach(p => delImg(p.img)); S.events = S.events.filter(e => e !== ev); save(); toast("Event deleted"); location.hash = "#/dashboard"; });
@@ -1908,22 +2029,13 @@ function vGuestEvent(id, tab = "gallery") {
   const ev = getEv(id); if (!ev) return vNotFound();
   const g = myGuest(ev);
   if (!g || g.status !== "approved") return redirect(`#/join/${id}`);
-  const mine = ev.photos.filter(p => p.by === g.id).length;
   return `<div class="wrap page">
     <p class="small muted" style="margin-bottom:14px">Joined as ${esc(g.name)}${isOwner(ev) ? ` · <a class="link" href="#/event/${id}" id="backHost">Back to host view</a>` : ""}</p>
     ${evHeader(ev, false)}
-    <nav class="tabs"><a class="tab ${tab === "gallery" ? "on" : ""}" href="#/e/${id}/gallery">Album</a><a class="tab ${tab === "journal" ? "on" : ""}" href="#/e/${id}/journal">Journal</a><a class="tab ${tab === "mine" ? "on" : ""}" href="#/e/${id}/mine">My photos <span class="count" style="background:var(--ink)">${mine}</span></a></nav>
-    <div id="tabBody">${tab === "journal" ? tJournal(ev, false) : tab === "mine" ? tMine(ev, g) : tGallery(ev, false)}</div>
+    <nav class="tabs"><a class="tab ${tab !== "journal" ? "on" : ""}" href="#/e/${id}/gallery">Album</a><a class="tab ${tab === "journal" ? "on" : ""}" href="#/e/${id}/journal">Journal</a></nav>
+    <div id="tabBody">${tab === "journal" ? tJournal(ev, false) : tGallery(ev, false, tab === "mine" ? "mine" : null)}</div>
   </div>`;
 }
-function tMine(ev, g) {
-  const ph = ev.photos.filter(p => p.by === g.id);
-  if (!ph.length) return `<div class="empty"><h3>You haven't added photos yet</h3><p>Tap Add photos to take a photo or a strip. It appears here and in the album.</p><a class="btn primary" href="#/booth/${ev.id}">Add photos</a></div>`;
-  return `<p class="muted small" style="margin-bottom:20px">Photos can't be edited after publishing. Ask the host if you need one removed.</p>
-  <div class="gallery" id="gal">${ph.map(p => `<figure class="ph" data-id="${p.id}" tabindex="0"><div class="stamp"><div class="inner" style="--ar:${p.ar || "3/4"}"><img data-img="${p.img}" alt="Your photo strip"></div></div>
-  <figcaption class="cap"><span>${new Date(p.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span><span class="${p.visibility === "admin" ? "badge-admin" : ""}">${p.visibility === "admin" ? ICON.lock + " Host only" : "Everyone"}</span></figcaption></figure>`).join("")}</div>`;
-}
-
 /* =========================================================
    EXPLORE
    ========================================================= */
@@ -1944,14 +2056,14 @@ function vExplore() {
         <div style="display:flex;gap:10px;margin-top:24px;flex-wrap:wrap"><a class="btn primary" href="${S.user ? "#/new" : "#/signin?next=new"}">Create an event</a><a class="btn ghost" href="#/booth">Try the booth</a></div></div>
       <div style="max-width:300px;justify-self:center">${postmark("EXPLORE · KLIK · ALBUMS")}</div>
     </div>
-    ${pub.length ? `<h2 class="h-m" style="margin-bottom:22px">Shared on this device</h2><div class="ex-grid" style="margin-bottom:56px">${pub.map(e => `<a class="ex-card" href="#/view/${e.id}">${stampCover(e.cover, "4/3", false)}<h3>${esc(e.name)}</h3><p class="small muted">By ${esc(e.ownerName)} · ${e.photos.filter(p => p.visibility === "everyone").length} photos</p></a>`).join("")}</div>` : ""}
+    ${pub.length ? `<h2 class="h-m" style="margin-bottom:22px">Shared on this device</h2><div class="ex-grid" style="margin-bottom:56px">${pub.map(e => `<a class="ex-card" href="#/view/${e.id}">${stampCover(e.cover, "4/3", false)}<h3>${esc(e.name)}</h3><p class="small muted">By ${esc(e.ownerName)} · ${e.photos.filter(p => p.visibility === "everyone" && !isPending(p)).length} photos</p></a>`).join("")}</div>` : ""}
     <h2 class="h-m" style="margin-bottom:6px">Example albums</h2><p class="muted small" style="margin-bottom:22px">Sample content to show how albums look.</p>
     <div class="ex-grid">${SAMPLES.map(s => `<div class="ex-card">${stampCover(s.cover, "4/3", false)}<h3>${esc(s.name)}</h3><p class="small muted">By ${esc(s.by)} · ${s.n} photos</p></div>`).join("")}</div>
   </div>`;
 }
 function vPublicView(id) {
   const ev = getEv(id); if (!ev || !ev.public) return vNotFound();
-  const ph = ev.photos.filter(p => p.visibility === "everyone");
+  const ph = ev.photos.filter(p => p.visibility === "everyone" && !isPending(p));
   return `<div class="wrap page"><a class="crumb" href="#/explore">${ICON.back} Explore</a>
     <header class="ev-head">${stampCover(ev.cover)}<div><h1>${esc(ev.name)}</h1><div class="meta"><span class="muted small">${fmtDate(ev.date)}</span><span class="pill plain">By ${esc(ev.ownerName)}</span></div></div></header>
     ${ph.length ? `<div class="gallery" id="gal">${ph.map(p => `<figure class="ph" data-id="${p.id}" tabindex="0"><div class="stamp"><div class="inner" style="--ar:${p.ar || "3/4"}"><img data-img="${p.img}" alt="Photo by ${esc(p.byName)}"></div></div><figcaption class="cap"><span>${esc(p.byName)}</span></figcaption></figure>`).join("")}</div>`
@@ -2626,6 +2738,7 @@ function boothInit(eventId) {
         <button class="vis-opt on" data-v="everyone" style="text-align:left;width:100%"><span class="ic">${ICON.people}</span><div><b>Everyone at the event</b><span class="muted small">${ev.public ? "Also visible in Explore, because this album is public." : "All approved guests can see it in the album."}</span></div></button>
         <button class="vis-opt" data-v="admin" style="text-align:left;width:100%"><span class="ic">${ICON.lock}</span><div><b>Only the host</b><span class="muted small">Hidden from other guests.</span></div></button>
       </div>
+      ${ev.review && !isOwner(ev) ? `<p class="small" style="margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--sand)">The host reviews photos before they appear in the album. You'll see yours under My photos right away.</p>` : ""}
       <p class="tiny" style="margin-top:14px">${ev.photos.length + 1} of ${ev.limit} photos after publishing.</p>
       <div class="acts"><button class="btn ghost" data-x>Cancel</button><button class="btn red" data-ok>Publish</button></div>`,
       (el, close) => {
@@ -2634,9 +2747,10 @@ function boothInit(eventId) {
         $("[data-ok]", el).onclick = async () => {
           const { url, ar } = stripJpeg(), key = "img_" + uid(), host = isOwner(ev), g = myGuest(ev);
           try { await putImg(key, url); } catch { return toast("Couldn't save the photo. Free up browser storage and try again."); }
-          ev.photos.push({ id: uid(), img: key, ar, by: host ? "host" : g.id, byName: host ? ev.ownerName : g.name, visibility: vis, at: Date.now() });
-          save(); close(); toast(`Published to ${ev.name}`);
-          location.hash = host ? `#/event/${ev.id}/gallery` : `#/e/${ev.id}/mine`;
+          const wait = ev.review && !host;
+          ev.photos.push({ id: uid(), img: key, ar, by: host ? "host" : g.id, byName: host ? ev.ownerName : g.name, visibility: vis, at: Date.now(), ...(wait ? { status: "pending" } : {}) });
+          save(); close(); toast(wait ? "Sent to the host for review" : `Published to ${ev.name}`);
+          location.hash = host ? `#/event/${ev.id}/gallery` : `#/e/${ev.id}/gallery?f=mine`;
         };
       });
   }
