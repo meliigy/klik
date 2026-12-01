@@ -12,9 +12,8 @@ import * as THREE from "../vendor/three.module.min.js";
 
 /* ---------- constants ---------- */
 const TW = 1000, TH = 1400;                 // texture size, 5:7
-const CW = 5, CH = 7, DEPTH = 0.09, RAD = 0.3; // card size in scene units
+const CW = 5, CH = 7, RAD = 0.3; // card size in scene units
 const PITCH_MAX = 40, ZOOM_MIN = 0.75, ZOOM_MAX = 1.9;
-const VIEWS = { front: [0, 0], side: [-80, 10], back: [180, 0] };
 const FONT_TITLE = `"La Machine Company", "Courier New", monospace`;
 const FONT_MONO = `"Fragment Mono", ui-monospace, monospace`;
 const FONT_SANS = `"Switzer", system-ui, sans-serif`;
@@ -89,33 +88,60 @@ export function paintFront(g, d, A) {
   if (A.logo) { const w = 128, h = w * 65 / 211; g.globalAlpha = .55; g.drawImage(A.logo, (TW - w) / 2, TH - 150, w, h); g.globalAlpha = 1; }
 }
 
-export function paintBack(g, d, A) {
-  paper(g, d, A);
-  const L = 72, R = TW - 72;
-  if (A.logo) g.drawImage(A.logo, L, 80, 190, 190 * 65 / 211);
-  // stamp
-  g.save(); g.translate(R - 82, 160); g.rotate(4 * Math.PI / 180);
+function stamp(g, x, y, A, rot = 4) {
+  g.save(); g.translate(x, y); g.rotate(rot * Math.PI / 180);
   g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 10; g.shadowOffsetY = 3; g.fillStyle = "#fafafa"; g.fillRect(-78, -100, 156, 200); g.shadowColor = "transparent";
   if (A.stamp) { const iw = A.stamp.naturalWidth, ih = A.stamp.naturalHeight, r = Math.max(140 / iw, 184 / ih); g.save(); g.beginPath(); g.rect(-70, -92, 140, 184); g.clip(); g.drawImage(A.stamp, -iw * r / 2, -ih * r / 2, iw * r, ih * r); g.restore(); }
   else { g.fillStyle = "#111"; g.fillRect(-70, -92, 140, 184); }
   g.restore();
-  // message
-  const note = d.back.note.trim();
-  g.font = `500 50px ${FONT_HAND}`; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = note ? "#2b3a67" : "rgba(43,58,103,.35)";
-  const msg = note ? clampLines(g, note.split("\n").flatMap(p => wrap(g, p, R - L)), R - L, 6) : ["Your message to guests appears here."];
-  msg.forEach((l, i) => g.fillText(l, L, 390 + i * 66));
-  // details grid
+}
+function label(g, text, x, y, align = "left") { g.font = `400 18px ${FONT_MONO}`; setSpacing(g, 3); g.fillStyle = "#757575"; g.textAlign = align; g.fillText(text.toUpperCase(), x, y); setSpacing(g, 0); }
+
+/* inside, left page (back of the cover): the hosts' note */
+export function paintInsideLeft(g, d, A) {
+  paper(g, d, A); frame(g, d);
+  const L = 110, R = TW - 110, note = d.back.note.trim();
+  stamp(g, R - 70, 200, A);
+  label(g, "A note for our guests", L, 150);
+  g.font = `500 56px ${FONT_HAND}`; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = note ? "#2b3a67" : "rgba(43,58,103,.35)";
+  const lines = note ? clampLines(g, note.split("\n").flatMap(p => wrap(g, p, R - L)), R - L, 9) : wrap(g, "Your message to guests appears here.", R - L);
+  const lh = 74, top = Math.max(420, (TH - lines.length * lh) / 2);
+  lines.forEach((l, i) => g.fillText(l, L, top + i * lh));
+  if (d.back.hosts) { g.font = `600 58px ${FONT_HAND}`; g.fillStyle = "#2b3a67"; g.textAlign = "right"; g.fillText("— " + d.back.hosts, R, Math.min(TH - 170, top + lines.length * lh + 90)); }
+}
+
+/* inside, right page: the event details */
+export function paintInsideRight(g, d, A) {
+  paper(g, d, A); frame(g, d);
+  const L = 110, R = TW - 110, mid = TW / 2;
+  if (A.logo) g.drawImage(A.logo, L, 120, 150, 150 * 65 / 211);
+  label(g, "You're invited to", L, 300);
+  const t = d.title.trim() || "Your event name";
+  let size = 72; g.font = `${size}px ${FONT_TITLE}`; let lines = wrap(g, t, R - L);
+  while ((lines.length > 2 || lines.some(l => g.measureText(l).width > R - L)) && size > 44) { size -= 4; g.font = `${size}px ${FONT_TITLE}`; lines = wrap(g, t, R - L); }
+  lines = clampLines(g, lines, R - L, 2);
+  g.fillStyle = d.title.trim() ? "#212121" : "rgba(33,33,33,.32)"; g.textAlign = "left";
+  lines.forEach((l, i) => g.fillText(l, L, 300 + size * 1.25 + i * size * 1.12));
   const rows = [["When", d.back.when], ["Where", d.back.where], ["Hosted by", d.back.hosts], ["Dress code", d.back.dress]];
-  const top = TH - 120 - 2 * 150, mid = TW / 2;
-  g.strokeStyle = "rgba(20,17,16,.18)"; g.lineWidth = 2;
-  g.beginPath(); g.moveTo(L, top); g.lineTo(R, top); g.moveTo(L, top + 150); g.lineTo(R, top + 150); g.moveTo(L, top + 300); g.lineTo(R, top + 300); g.moveTo(mid, top); g.lineTo(mid, top + 300); g.stroke();
+  const top = 640, rh = 165;
+  g.strokeStyle = "rgba(20,17,16,.18)"; g.lineWidth = 2; g.beginPath();
+  for (let i = 0; i <= 2; i++) { g.moveTo(L, top + i * rh); g.lineTo(R, top + i * rh); }
+  g.moveTo(mid, top); g.lineTo(mid, top + 2 * rh); g.stroke();
   rows.forEach(([k, v], i) => {
-    const x = i % 2 ? mid + 26 : L, y = top + Math.floor(i / 2) * 150 + 44, w = (i % 2 ? R - mid - 26 : mid - L - 26);
-    g.font = `400 18px ${FONT_MONO}`; setSpacing(g, 3); g.fillStyle = "#757575"; g.fillText(k.toUpperCase(), x, y); setSpacing(g, 0);
-    g.font = `600 28px ${FONT_SANS}`; g.fillStyle = v ? "#212121" : "#bdbdbd";
-    clampLines(g, wrap(g, v || "—", w), w, 2).forEach((l, j) => g.fillText(l, x, y + 44 + j * 34));
+    const x = i % 2 ? mid + 28 : L, y = top + Math.floor(i / 2) * rh + 48, w = i % 2 ? R - mid - 28 : mid - L - 28;
+    label(g, k, x, y);
+    g.font = `600 30px ${FONT_SANS}`; g.fillStyle = v ? "#212121" : "#bdbdbd"; g.textAlign = "left";
+    clampLines(g, wrap(g, v || "—", w), w, 2).forEach((l, j) => g.fillText(l, x, y + 48 + j * 36));
   });
-  g.font = `500 21px ${FONT_SANS}`; g.fillStyle = "#757575"; g.fillText("Memories collected with KLIK", L, TH - 72);
+  g.font = `500 22px ${FONT_SANS}`; g.fillStyle = "#757575"; g.textAlign = "left"; g.fillText("Memories collected with KLIK", L, TH - 120);
+}
+
+/* outside back */
+export function paintBack(g, d, A) {
+  paper(g, d, A);
+  if (A.logo) { const w = 240; g.drawImage(A.logo, (TW - w) / 2, TH / 2 - 60, w, w * 65 / 211); }
+  g.textAlign = "center"; label(g, "Memories collected with KLIK", TW / 2, TH - 130, "center");
+  if (d.theme.name) label(g, d.theme.name + " edition", TW / 2, TH / 2 + 80, "center");
 }
 
 /* ---------- geometry ---------- */
@@ -142,6 +168,11 @@ export function webglAvailable() {
 }
 
 /* ---------- scene ---------- */
+// Two leaves glued at the left edge: the cover (outside = cover art, inside = note)
+// and the base (inside = details, outside = back). Opening swings the cover around the hinge.
+const LEAF = 0.045, OPEN_DEG = 166;
+const VIEWS = { cover: [0, 0, 0], inside: [0, 2, 1], side: [-80, 10, 0], back: [180, 0, 0] };
+
 export async function createCardScene(stage, opts = {}) {
   if (!webglAvailable()) throw new Error("WebGL unavailable");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -158,39 +189,41 @@ export async function createCardScene(stage, opts = {}) {
   const key = new THREE.DirectionalLight(0xffffff, 1.9); key.position.set(3, 4, 8); scene.add(key);
   const rim = new THREE.DirectionalLight(0xfff3e0, 0.6); rim.position.set(-6, 2, -4); scene.add(rim);
 
-  // offscreen canvases → textures
   const mk = () => { const c = document.createElement("canvas"); c.width = TW; c.height = TH; return c; };
-  const frontC = mk(), backC = mk(), work = mk(), prev = mk();
+  const C = { cover: mk(), inL: mk(), inR: mk(), back: mk() }, work = mk(), prev = mk();
   const tex = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
-  const frontT = tex(frontC), backT = tex(backC);
+  const T = Object.fromEntries(Object.entries(C).map(([k, c]) => [k, tex(c)]));
 
   const shape = cardShape(), faceG = faceGeometry(shape);
-  const sideG = new THREE.ExtrudeGeometry(shape, { depth: DEPTH, bevelEnabled: false, curveSegments: 12 }); sideG.translate(0, 0, -DEPTH / 2);
+  const sideG = new THREE.ExtrudeGeometry(shape, { depth: LEAF, bevelEnabled: false, curveSegments: 12 }); sideG.translate(0, 0, -LEAF / 2);
   const paperMat = map => new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 });
-  const frontM = paperMat(frontT), backM = paperMat(backT);
+  const M = Object.fromEntries(Object.entries(T).map(([k, t]) => [k, paperMat(t)]));
   const edgeM = new THREE.MeshStandardMaterial({ color: 0xf1ede6, roughness: 0.95, metalness: 0 });
-  const card = new THREE.Group();
-  const sides = new THREE.Mesh(sideG, [edgeM, edgeM]);
-  const front = new THREE.Mesh(faceG, frontM); front.position.z = DEPTH / 2 + 0.001;
-  const back = new THREE.Mesh(faceG, backM); back.rotation.y = Math.PI; back.position.z = -DEPTH / 2 - 0.001;
-  card.add(sides, front, back);
+  const leaf = (front, back) => {
+    const g = new THREE.Group(), f = new THREE.Mesh(faceG, front), b = new THREE.Mesh(faceG, back);
+    f.position.z = LEAF / 2 + 0.001; b.rotation.y = Math.PI; b.position.z = -LEAF / 2 - 0.001;
+    g.add(new THREE.Mesh(sideG, [edgeM, edgeM]), f, b); return g;
+  };
+  const base = leaf(M.inR, M.back); base.position.z = -LEAF / 2 - 0.003;
+  const hinge = new THREE.Group(); hinge.position.set(-CW / 2, 0, 0);
+  const cover = leaf(M.cover, M.inL); cover.position.set(CW / 2, 0, LEAF / 2 + 0.003); hinge.add(cover);
+  const card = new THREE.Group(); card.add(base, hinge);
   const pivot = new THREE.Group(); pivot.add(card); scene.add(pivot);
   const shadowT = shadowTexture();
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowT, transparent: true, depthWrite: false, opacity: 0 }));
-  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -CH / 2 - 0.55; shadow.scale.set(CW * 1.3, 1.5, 1); scene.add(shadow);
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -CH / 2 - 0.55; scene.add(shadow);
 
-  /* view state */
-  const ini = opts.initial || { yaw: -14, pitch: 4, zoom: 1 };
-  const s = { yaw: ini.yaw, pitch: ini.pitch, tYaw: ini.yaw, tPitch: ini.pitch, vYaw: 0, vPitch: 0, zoom: ini.zoom, tZoom: ini.zoom, hx: 0, hy: 0, hover: false, k: .16, idle: 1, lastAct: 0, t0: performance.now(), view: "" };
-  let design = null, assets = {}, fade = null, edgeTarget = new THREE.Color(0xf1ede6), disposed = false, raf = 0;
+  const ini = opts.initial || { yaw: -14, pitch: 4, zoom: 1, open: 0 };
+  const s = { yaw: ini.yaw, pitch: ini.pitch, tYaw: ini.yaw, tPitch: ini.pitch, vYaw: 0, vPitch: 0, zoom: ini.zoom, tZoom: ini.zoom, open: ini.open || 0, tOpen: ini.open || 0,
+    hx: 0, hy: 0, hover: false, k: .16, idle: 1, lastAct: 0, t0: performance.now(), view: "", hyS: 0, hpS: 0 };
+  let design = null, fade = null, edgeTarget = new THREE.Color(0xf1ede6), disposed = false, raf = 0;
 
-  /* sizing */
-  let baseDist = 20;
+  let fitH = 20, fitW = 20;
   const resize = () => {
     const w = stage.clientWidth || 1, h = stage.clientHeight || 1;
     renderer.setSize(w, h, false); camera.aspect = w / h;
     const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    baseDist = Math.max((CH * 1.14 / 2) / t, (CW * 1.24 / 2) / (t * camera.aspect));
+    fitH = (CH * 1.14 / 2) / t; fitW = (CW * 1.24 / 2) / (t * camera.aspect);
     camera.updateProjectionMatrix();
   };
   const ro = new ResizeObserver(resize); ro.observe(stage); resize();
@@ -198,24 +231,27 @@ export async function createCardScene(stage, opts = {}) {
 
   /* painting */
   const g2 = c => c.getContext("2d");
-  async function loadAssets(d) {
-    const [paperImg, ill, stamp, logo] = await Promise.all([loadImg(opts.paperSrc), loadImg(d.illus), loadImg(d.theme.swatch), loadImg(opts.logoSrc)]);
-    return { paper: paperImg, ill, stamp, logo };
-  }
-  const frontKey = d => JSON.stringify([d.title, d.date, d.theme, d.illus]);
-  const styleKey = d => JSON.stringify([d.theme, d.illus]);
-  const backKey = d => JSON.stringify([d.back, d.theme]);
+  const loadAssets = async d => { const [paperImg, ill, st, logo] = await Promise.all([loadImg(opts.paperSrc), loadImg(d.illus), loadImg(d.theme.swatch), loadImg(opts.logoSrc)]); return { paper: paperImg, ill, stamp: st, logo }; };
+  const keys = {
+    cover: d => JSON.stringify([d.title, d.date, d.theme, d.illus]),
+    inL: d => JSON.stringify([d.back.note, d.back.hosts, d.theme]),
+    inR: d => JSON.stringify([d.title, d.back, d.theme]),
+    back: d => JSON.stringify([d.theme]),
+  };
+  const painters = { cover: paintFront, inL: paintInsideLeft, inR: paintInsideRight, back: paintBack };
   let seq = 0;
   async function setDesign(d) {
     const my = ++seq, old = design; design = d;
     const A = await loadAssets(d); if (my !== seq || disposed) return;
-    assets = A;
-    if (!old || frontKey(old) !== frontKey(d)) {
-      const restyled = old && styleKey(old) !== styleKey(d);
-      if (restyled && !reduce) { g2(prev).clearRect(0, 0, TW, TH); g2(prev).drawImage(frontC, 0, 0); paintFront(g2(work), d, A); fade = { t0: performance.now(), dur: 420 }; }
-      else { paintFront(g2(work), d, A); if (fade) { /* keep fading, new text lands on the incoming side */ } else { g2(frontC).drawImage(work, 0, 0); frontT.needsUpdate = true; } }
+    for (const k of Object.keys(C)) {
+      if (old && keys[k](old) === keys[k](d)) continue;
+      if (k === "cover") {
+        const restyled = old && JSON.stringify([old.theme, old.illus]) !== JSON.stringify([d.theme, d.illus]);
+        paintFront(g2(work), d, A);
+        if (restyled && !reduce) { g2(prev).clearRect(0, 0, TW, TH); g2(prev).drawImage(C.cover, 0, 0); fade = { t0: performance.now(), dur: 420 }; }
+        else if (!fade) { g2(C.cover).drawImage(work, 0, 0); T.cover.needsUpdate = true; }
+      } else { painters[k](g2(C[k]), d, A); T[k].needsUpdate = true; }
     }
-    if (!old || backKey(old) !== backKey(d)) { paintBack(g2(backC), d, A); backT.needsUpdate = true; }
     edgeTarget = new THREE.Color(d.theme.color ? mixHex(d.theme.color, "#f4f1ea", 0.5) : "#2b2b2b");
   }
 
@@ -224,8 +260,7 @@ export async function createCardScene(stage, opts = {}) {
   const pointers = new Map(); let drag = null, pinch = null;
   const onDown = e => {
     if (e.button > 0) return;
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    stage.setPointerCapture?.(e.pointerId); act();
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); stage.setPointerCapture?.(e.pointerId); act();
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: s.tZoom }; drag = null; return; }
     drag = { x: e.clientX, y: e.clientY, t: performance.now(), mouse: e.pointerType === "mouse" }; s.k = .22; s.vYaw = s.vPitch = 0; stage.classList.add("drag");
   };
@@ -241,10 +276,7 @@ export async function createCardScene(stage, opts = {}) {
     if (drag.mouse || Math.abs(dy) > Math.abs(dx)) { s.tPitch = clamp(s.tPitch - dy * .35, -PITCH_MAX, PITCH_MAX); s.vPitch = -dy * .35 * k; }
     drag.x = e.clientX; drag.y = e.clientY; drag.t = now; act();
   };
-  const onUp = e => {
-    pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null;
-    if (drag && !pointers.size) { drag = null; stage.classList.remove("drag"); if (reduce) s.vYaw = s.vPitch = 0; }
-  };
+  const onUp = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (drag && !pointers.size) { drag = null; stage.classList.remove("drag"); if (reduce) s.vYaw = s.vPitch = 0; } };
   const onLeave = () => { s.hover = false; };
   const onWheel = e => { e.preventDefault(); s.tZoom = clamp(s.tZoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), ZOOM_MIN, ZOOM_MAX); act(); };
   const onKey = e => {
@@ -252,7 +284,8 @@ export async function createCardScene(stage, opts = {}) {
     if (k === "ArrowLeft") turnBy(-20, 0); else if (k === "ArrowRight") turnBy(20, 0);
     else if (k === "ArrowUp") turnBy(0, 12); else if (k === "ArrowDown") turnBy(0, -12);
     else if (k === "+" || k === "=") zoomBy(1.15); else if (k === "-") zoomBy(1 / 1.15);
-    else if (k === "0") reset(); else if (k === "f") view("front"); else if (k === "s") view("side"); else if (k === "b") view("back");
+    else if (k === "0") reset(); else if (k === "o") setOpen(s.tOpen < .5);
+    else if (k === "c") view("cover"); else if (k === "i") view("inside"); else if (k === "b") view("back");
     else used = false;
     if (used) e.preventDefault();
   };
@@ -267,65 +300,67 @@ export async function createCardScene(stage, opts = {}) {
     s.vYaw = s.vPitch = 0; s.k = .085; act();
     if (reduce) { s.yaw = s.tYaw; s.pitch = s.tPitch; }
   }
+  function setOpen(o) { s.tOpen = o ? 1 : 0; act(); if (reduce) s.open = s.tOpen; }
   function turnBy(dy, dp) { s.tYaw += dy; s.tPitch = clamp(s.tPitch + dp, -PITCH_MAX, PITCH_MAX); s.vYaw = s.vPitch = 0; s.k = .12; act(); }
-  function view(name) { const v = VIEWS[name]; if (v) turnTo(v[0], v[1]); }
+  function view(name) { const v = VIEWS[name]; if (!v) return; setOpen(!!v[2]); turnTo(v[0], v[1]); }
   function zoomBy(f) { s.tZoom = clamp(s.tZoom * f, ZOOM_MIN, ZOOM_MAX); act(); }
   function reset() { turnTo(0, 0); s.tZoom = 1; }
 
   /* frame loop */
-  const lastFrame = { t: performance.now() };
+  const last = { t: performance.now() };
+  const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   function frameLoop(now) {
     if (disposed) return;
     if (!stage.isConnected) { dispose(); return; }
     raf = requestAnimationFrame(frameLoop);
-    if (document.hidden || !onScreen) { lastFrame.t = now; return; }
-    const dt = Math.min(64, now - lastFrame.t) / 16.67; lastFrame.t = now;
-    // inertia after a flick
+    if (document.hidden || !onScreen) { last.t = now; return; }
+    const dt = Math.min(64, now - last.t) / 16.67; last.t = now;
     if (!drag && !pinch && (Math.abs(s.vYaw) > .02 || Math.abs(s.vPitch) > .02)) { s.tYaw += s.vYaw * dt; s.tPitch = clamp(s.tPitch + s.vPitch * dt, -PITCH_MAX, PITCH_MAX); s.vYaw *= Math.pow(.93, dt); s.vPitch *= Math.pow(.88, dt); }
     const k = 1 - Math.pow(1 - s.k, dt);
     s.yaw += (s.tYaw - s.yaw) * k; s.pitch += (s.tPitch - s.pitch) * k; s.zoom += (s.tZoom - s.zoom) * (1 - Math.pow(.86, dt));
     if (!drag && Math.abs(s.tYaw - s.yaw) < .5) s.k = .16;
-    // hover tilt and idle float, both quiet and both off for reduced motion
+    // the cover opens at a steady pace (about 0.9s end to end)
+    if (s.open !== s.tOpen) { const step = 0.018 * dt; s.open = s.tOpen > s.open ? Math.min(s.tOpen, s.open + step) : Math.max(s.tOpen, s.open - step); }
+    const o = easeIO(s.open);
+    hinge.rotation.y = -THREE.MathUtils.degToRad(OPEN_DEG) * o;
+    hinge.position.z = 0.02 * Math.sin(Math.PI * o);           // lift the cover a hair while it swings
+    card.position.x = CW / 2 * o;                              // keep the open spread centred
     const quiet = now - s.lastAct > 2200 && !drag;
     s.idle += ((quiet ? 1 : 0) - s.idle) * .03 * dt;
     const hov = !reduce && s.hover && !drag && !coarse ? 1 : 0;
-    s.hyS = (s.hyS || 0) + ((hov ? s.hx * 8 : 0) - (s.hyS || 0)) * .08 * dt;
-    s.hpS = (s.hpS || 0) + ((hov ? -s.hy * 6 : 0) - (s.hpS || 0)) * .08 * dt;
+    s.hyS += ((hov ? s.hx * 8 : 0) - s.hyS) * .08 * dt; s.hpS += ((hov ? -s.hy * 6 : 0) - s.hpS) * .08 * dt;
     const t = (now - s.t0) / 1000, idle = reduce ? 0 : s.idle;
     const enter = reduce || opts.enter === false ? 1 : ease(clamp((now - s.t0 - 80) / 1000, 0, 1));
     pivot.rotation.set(THREE.MathUtils.degToRad(s.pitch + s.hpS), THREE.MathUtils.degToRad(s.yaw + s.hyS), Math.sin(t * .7) * .008 * idle);
     pivot.position.y = -0.8 * (1 - enter) + Math.sin(t * 1.1) * 0.06 * idle;
     el.style.opacity = enter;
-    // shadow follows how much of the card faces the camera
     const yr = THREE.MathUtils.degToRad(s.yaw + s.hyS), facing = Math.abs(Math.cos(yr));
-    shadow.scale.set(CW * (0.35 + 0.95 * facing), 1.3 + 0.2 * (1 - facing), 1);
+    shadow.scale.set(CW * (0.35 + 0.95 * facing) * (1 + o * .95), 1.3 + 0.2 * (1 - facing), 1);
     shadow.position.x = Math.sin(yr) * 0.25;
     shadow.material.opacity = enter * (0.45 + 0.25 * facing) * (1 - pivot.position.y * .4);
-    // edge colour eases toward the current style
     edgeM.color.lerp(edgeTarget, .08 * dt);
-    // style / illustration crossfade
     if (fade) {
-      const p = clamp((now - fade.t0) / fade.dur, 0, 1), g = g2(frontC);
+      const p = clamp((now - fade.t0) / fade.dur, 0, 1), g = g2(C.cover);
       g.globalAlpha = 1; g.drawImage(work, 0, 0); g.globalAlpha = 1 - ease(p); g.drawImage(prev, 0, 0); g.globalAlpha = 1;
-      frontT.needsUpdate = true; if (p >= 1) fade = null;
+      T.cover.needsUpdate = true; if (p >= 1) fade = null;
     }
-    camera.position.set(0, 0, baseDist / s.zoom); camera.lookAt(0, 0, 0);
+    camera.position.set(0, 0, Math.max(fitH, fitW * (1 + 0.97 * o)) / s.zoom); camera.lookAt(0, 0, 0);
     renderer.render(scene, camera);
-    // which view is the user looking at
-    const n = ((s.yaw % 360) + 360) % 360, v = n < 40 || n > 320 ? "front" : n > 140 && n < 220 ? "back" : "side";
+    const n = ((s.yaw % 360) + 360) % 360, fr = n < 40 || n > 320, bk = n > 140 && n < 220;
+    const v = fr ? (s.tOpen > .5 ? "inside" : "cover") : bk ? "back" : "side";
     if (v !== s.view) { s.view = v; opts.onView && opts.onView(v); }
   }
 
   function dispose() {
     if (disposed) return; disposed = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
     [faceG, sideG, shadow.geometry].forEach(x => x.dispose());
-    [frontM, backM, edgeM, shadow.material].forEach(x => x.dispose());
-    [frontT, backT, shadowT].forEach(x => x.dispose());
+    [...Object.values(M), edgeM, shadow.material].forEach(x => x.dispose());
+    [...Object.values(T), shadowT].forEach(x => x.dispose());
     renderer.dispose(); el.remove();
   }
 
   await opts.fontsReady;
   await setDesign(opts.design);
   s.t0 = performance.now(); raf = requestAnimationFrame(frameLoop);
-  return { setDesign, turnTo, turnBy, view, zoomBy, reset, dispose, state: () => ({ yaw: s.yaw, pitch: s.pitch, zoom: s.tZoom }) };
+  return { setDesign, turnTo, turnBy, view, setOpen, zoomBy, reset, dispose, state: () => ({ yaw: s.yaw, pitch: s.pitch, zoom: s.tZoom, open: s.open }) };
 }
