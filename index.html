@@ -921,20 +921,18 @@ body.booth-mode .nav,body.booth-mode .footer{display:none}
 /* camera extras: effects + face stickers bar, group chip, film badge, event filter */
 body.booth-mode #app{padding-top:0}
 body.booth-mode .btn.red{background:#F5F1EA;color:#141110;border-color:#F5F1EA}body.booth-mode .btn.red:hover{background:#e6ded1}
-.fxbar{position:absolute;left:16px;top:64px;z-index:4;display:grid;grid-template-columns:44px 44px;column-gap:6px;row-gap:6px;padding:8px;border-radius:12px;justify-items:center}
+.fxbar{position:absolute;left:16px;top:64px;z-index:4;display:grid;grid-template-columns:44px;column-gap:6px;row-gap:6px;padding:8px;border-radius:12px;justify-items:center}
 .fxbar .fxl{font:400 9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(245,241,234,.55);text-align:center}
 .fxcol{display:flex;flex-direction:column;gap:6px}
 .fxbar button{width:40px;height:40px;border-radius:10px;border:1px solid rgba(245,241,234,.16);color:#F5F1EA;font:600 15px var(--sans);display:grid;place-items:center;transition:background .15s}
 .fxbar button:hover{background:rgba(245,241,234,.1)}
 .fxbar button[aria-pressed=true]{background:#F5F1EA;color:#141110;border-color:#F5F1EA}
-.people{position:absolute;top:108px;left:50%;transform:translateX(-50%);font-size:13px;padding:6px 13px;border-radius:999px;white-space:nowrap}
-.people:empty{display:none}
 .fx.film span::after{content:" ·film";opacity:.55}
 .fx.evf{position:relative}.fx em{position:absolute;top:2px;left:50%;transform:translateX(-50%);font:600 9px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#F5F1EA;color:#141110;padding:1px 5px;border-radius:3px;font-style:normal}
 .stage.rec::after{content:"● REC";position:absolute;top:18px;right:120px;font:600 12px var(--mono);color:#ff5a4e;letter-spacing:.1em}
-.stage.menu .fxbar,.stage.menu .people,.stage[data-tut] .fxbar,.stage.counting .fxbar{display:none}
+.stage.menu .fxbar,.stage[data-tut] .fxbar,.stage.counting .fxbar{display:none}
 .pick-tag{position:absolute;top:8px;right:8px;font:600 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:#F5F1EA;color:#141110;padding:2px 6px;border-radius:3px;font-style:normal}
-@media (max-width:760px){.fxbar{top:auto;bottom:86px;left:10px;grid-template-columns:38px 38px}.fxbar button{width:36px;height:36px;font-size:13px}}
+@media (max-width:760px){.fxbar{top:auto;bottom:86px;left:10px;grid-template-columns:38px}.fxbar button{width:36px;height:36px;font-size:13px}}
 
 /* add photos: tour, type picker, shutter, gesture menus */
 body.booth-mode .modal{color:var(--ink)}body.booth-mode .modal .btn.ghost{color:var(--ink);border-color:var(--rule)}body.booth-mode .modal .vis-opt{color:var(--ink)}
@@ -2052,34 +2050,6 @@ function encodeGIF(frames, delayCs = 8) {
   return "data:image/gif;base64," + btoa(bin);
 }
 
-/* face stickers drawn on the live view and baked into the photo */
-const FACE_STICKERS = [["none", "None", "∅"], ["shades", "Shades", "🕶️"], ["crown", "Crown", "👑"], ["hearts", "Hearts", "💕"], ["bunny", "Bunny", "🐰"], ["mustache", "Mustache", "🥸"], ["hat", "Party hat", "🎉"]];
-function drawSticker(ctx, kind, F, t) {
-  const [e1, e2] = [F.k[0], F.k[1]].sort((a, b) => a.x - b.x), nose = F.k[2], mouth = F.k[3];
-  const d = Math.hypot(e2.x - e1.x, e2.y - e1.y), ang = Math.atan2(e2.y - e1.y, e2.x - e1.x), cx = (e1.x + e2.x) / 2, cy = (e1.y + e2.y) / 2, fw = F.w, top = F.y;
-  ctx.save();
-  if (kind === "shades") { ctx.translate(cx, cy); ctx.rotate(ang); const r = d * .42;
-    ctx.fillStyle = "rgba(20,17,16,.9)"; ctx.strokeStyle = "#141110"; ctx.lineWidth = d * .09;
-    [-d / 2, d / 2].forEach(x => { rrect(ctx, x - r * 1.05, -r * .7, r * 2.1, r * 1.45, r * .45); ctx.fill(); ctx.stroke(); ctx.save(); ctx.globalAlpha = .35; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(x - r * .45, -r * .25, r * .28, r * .12, -.5, 0, 7); ctx.fill(); ctx.restore(); });
-    ctx.beginPath(); ctx.moveTo(-d / 2 + r * 1.05, -r * .3); ctx.quadraticCurveTo(0, -r * .65, d / 2 - r * 1.05, -r * .3); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(-d / 2 - r * 1.05, -r * .3); ctx.lineTo(-d * 1.05, -r * .1); ctx.moveTo(d / 2 + r * 1.05, -r * .3); ctx.lineTo(d * 1.05, -r * .1); ctx.stroke(); }
-  if (kind === "mustache") { const mx = nose.x + (mouth.x - nose.x) * .55, my = nose.y + (mouth.y - nose.y) * .55; ctx.translate(mx, my); ctx.rotate(ang); const s = d * .6; ctx.fillStyle = "#141110";
-    ctx.beginPath(); ctx.moveTo(0, -s * .12); ctx.bezierCurveTo(s * .5, -s * .45, s * 1.1, -s * .2, s * 1.15, s * .25); ctx.bezierCurveTo(s * .8, 0, s * .4, s * .18, 0, s * .1);
-    ctx.bezierCurveTo(-s * .4, s * .18, -s * .8, 0, -s * 1.15, s * .25); ctx.bezierCurveTo(-s * 1.1, -s * .2, -s * .5, -s * .45, 0, -s * .12); ctx.fill(); }
-  if (kind === "crown") { ctx.translate(F.x + fw / 2, top - fw * .18); ctx.rotate(ang); ctx.font = `${fw * .8}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("👑", 0, 0); }
-  if (kind === "hearts") { ctx.font = `${fw * .26}px serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    for (let i = 0; i < 4; i++) { const a = t * 1.6 + i * Math.PI / 2; ctx.fillText("❤️", F.x + fw / 2 + Math.cos(a) * fw * .62, top - fw * .05 + Math.sin(a) * fw * .16); } }
-  if (kind === "bunny") { ctx.translate(F.x + fw / 2, top); ctx.rotate(ang);
-    [-1, 1].forEach(sd => { ctx.save(); ctx.translate(sd * fw * .2, -fw * .32); ctx.rotate(sd * .22); ctx.fillStyle = "#FBF9F5"; ctx.strokeStyle = "rgba(20,17,16,.25)"; ctx.lineWidth = fw * .015;
-      ctx.beginPath(); ctx.ellipse(0, 0, fw * .11, fw * .34, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.fillStyle = "#f2a7b4"; ctx.beginPath(); ctx.ellipse(0, fw * .02, fw * .055, fw * .24, 0, 0, 7); ctx.fill(); ctx.restore(); }); }
-  if (kind === "hat") { ctx.translate(F.x + fw / 2, top + fw * .02); ctx.rotate(ang - .12); const bw = fw * .5, hh = fw * .7;
-    ctx.beginPath(); ctx.moveTo(-bw / 2, 0); ctx.lineTo(0, -hh); ctx.lineTo(bw / 2, 0); ctx.closePath(); ctx.fillStyle = "#d38960"; ctx.fill(); ctx.save(); ctx.clip();
-    ctx.strokeStyle = "#F5F1EA"; ctx.lineWidth = fw * .05; for (let i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-bw, -hh * i / 5 + fw * .1); ctx.lineTo(bw, -hh * i / 5 - fw * .1); ctx.stroke(); } ctx.restore();
-    ctx.fillStyle = "#F5F1EA"; ctx.beginPath(); ctx.arc(0, -hh, fw * .07, 0, 7); ctx.fill(); }
-  ctx.restore();
-}
-let faceDet = null;
-
 let recognizer = null, B = null;
 
 function boothAccess(id) {
@@ -2264,10 +2234,9 @@ function vBooth(id) {
     <div class="stage" id="stage">
       <video id="video" playsinline muted></video><canvas id="view" width="960" height="720"></canvas>
       <div class="shade t"></div><div class="shade b"></div><div class="shade s ui"></div>
-      <div class="slots" id="slots"></div><div class="bstep glass ui" id="bstep"></div><div class="people glass ui" id="people" aria-live="polite"></div>
-      <div class="fxbar glass ui" id="fxbar"><span class="fxl">Effects</span><span class="fxl">Face</span>
-        <div class="fxcol"><button data-fx="leak" aria-pressed="false" title="Light leak">☀︎</button><button data-fx="dust" aria-pressed="false" title="Dust and scratches">✦</button><button data-fx="date" aria-pressed="false" title="Date stamp">'26</button></div>
-        <div class="fxcol">${FACE_STICKERS.map(([k, l, e]) => `<button data-face="${k}" aria-pressed="${k === "none"}" title="${l}">${e}</button>`).join("")}</div></div>
+      <div class="slots" id="slots"></div><div class="bstep glass ui" id="bstep"></div>
+      <div class="fxbar glass ui" id="fxbar"><span class="fxl">Effects</span>
+        <div class="fxcol"><button data-fx="leak" aria-pressed="false" title="Light leak">☀︎</button><button data-fx="dust" aria-pressed="false" title="Dust and scratches">✦</button><button data-fx="date" aria-pressed="false" title="Date stamp">'26</button></div></div>
       <div class="bhint glass ui" id="bhint" role="status" aria-live="polite"></div>
       <div class="fname ui" id="fname"><b id="fnameB"></b></div>
       <div class="cmark ui"></div><div class="carousel ui" id="carousel"><div class="track" id="track"></div></div>
@@ -2330,7 +2299,7 @@ function boothInit(eventId) {
   const W = 960, H = 720, video = $("#video"), vctx = $("#view").getContext("2d");
   const tmp = document.createElement("canvas"), tctx = tmp.getContext("2d");
   const st = B = { running: false, stream: null, cdTimer: null, onKey: null, onResize: null };
-  let fxOn = { leak: false, dust: false, date: false }, face = "none", faces = [], lastGroupAt = 0, boomFrames = [], boomCards = [], mode = "booth", D = LAYOUTS2.strip3, bopts = null, state = "intro", gIdx = 0, gScope = "", tutStep = 0, tutBase = { f: 0, a: 1 }, tutDone = false, current = 0, pos = 0, total = 3, shots = [], targetIdx = 0, retaking = false, timer = 3, sound = true;
+  let fxOn = { leak: false, dust: false, date: false }, boomFrames = [], boomCards = [], mode = "booth", D = LAYOUTS2.strip3, bopts = null, state = "intro", gIdx = 0, gScope = "", tutStep = 0, tutBase = { f: 0, a: 1 }, tutDone = false, current = 0, pos = 0, total = 3, shots = [], targetIdx = 0, retaking = false, timer = 3, sound = true;
   const SET = { pinch: .32, step: .07, istep: .3, conf: .6, hold: 800 };
   const amounts = FILTERS.map(() => 1), amt = () => amounts[current];
 
@@ -2362,13 +2331,9 @@ function boothInit(eventId) {
   }
 
 
-  /* overlays: face stickers, light leak, dust, date stamp */
+  /* overlays: light leak, dust, date stamp */
   function drawExtras(ctx, w, h, sx, sy, sw, sh) {
     const vw = video.videoWidth, vh = video.videoHeight, t = performance.now() / 1000;
-    if (face !== "none" && faces.length) { const map = (x, y) => ({ x: w - (x * vw - sx) / sw * w, y: (y * vh - sy) / sh * h });
-      faces.forEach(det => { const bb = det.boundingBox, k = det.keypoints || []; if (!bb || k.length < 4) return;
-        const p1 = map(bb.originX / vw, bb.originY / vh), p2 = map((bb.originX + bb.width) / vw, (bb.originY + bb.height) / vh);
-        drawSticker(ctx, face, { x: Math.min(p1.x, p2.x), y: p1.y, w: Math.abs(p2.x - p1.x), k: k.map(q => map(q.x, q.y)) }, t); }); }
     ctx.save();
     if (fxOn.leak) { ctx.globalCompositeOperation = "screen";
       [[.18 + .12 * Math.sin(t * .7), .2 + .12 * Math.cos(t * .5), "255,120,40", .5], [.86 - .1 * Math.sin(t * .4), .82 + .08 * Math.cos(t * .6), "255,60,90", .32]].forEach(([x, y, c, al]) => {
@@ -2381,9 +2346,6 @@ function boothInit(eventId) {
       ctx.shadowColor = "rgba(255,120,20,.9)"; ctx.shadowBlur = h * .02; ctx.fillStyle = "#ff8a1f"; ctx.fillText(txt, w * .94, h * .93); }
     ctx.restore();
   }
-  function updatePeople() { const n = faces.length; if (n >= 3) lastGroupAt = performance.now();
-    const el = $("#people"); if (!el) return; const txt = n >= 2 ? `👥 Group shot · ${n} people` : ""; if (el.textContent !== txt) el.textContent = txt; }
-  const groupRecent = () => performance.now() - lastGroupAt < 10000;
 
   /* sounds */
   let actx = null;
@@ -2394,12 +2356,10 @@ function boothInit(eventId) {
   async function startCamera() { st.stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: "user" }, audio: false }); video.srcObject = st.stream; await video.play(); }
   async function loadModel() {
     if (recognizer) return;
-    const { FilesetResolver, GestureRecognizer, FaceDetector } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+    const { FilesetResolver, GestureRecognizer } = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
     const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
     const o = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task", delegate: d }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: .6, minHandPresenceConfidence: .6, minTrackingConfidence: .6 });
     try { recognizer = await GestureRecognizer.createFromOptions(vision, o("GPU")); } catch { recognizer = await GestureRecognizer.createFromOptions(vision, o("CPU")); }
-    if (FaceDetector && !faceDet) { const fo = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite", delegate: d }, runningMode: "VIDEO", minDetectionConfidence: .5 });
-      FaceDetector.createFromOptions(vision, fo("GPU")).catch(() => FaceDetector.createFromOptions(vision, fo("CPU"))).then(f => faceDet = f).catch(() => {}); }
   }
 
   /* loop */
@@ -2409,7 +2369,6 @@ function boothInit(eventId) {
     const live = ["choose", "countdown", "tutorial", "pick"].includes(state);
     if ((live || state === "review" || state === "edit") && video.readyState >= 2) {
       const now = performance.now();
-      if (live && faceDet && frame % 2 === 0 && (face !== "none" || frame % 8 === 0)) { try { faces = faceDet.detectForVideo(video, now + .5).detections || []; } catch { faces = []; } updatePeople(); }
       if (live) { drawFiltered(vctx, FILTERS[current], W, H, true, amt()); if (++frame % 4 === 0) thumbs.forEach((c, i) => drawFiltered(c.getContext("2d"), FILTERS[i], 120, 120, false)); }
       else drawMini();
       if (recognizer && video.currentTime !== lastT) { lastT = video.currentTime; process(recognizer.recognizeForVideo(video, now), now); fc++; if (now - ft > 1000) { fps = fc; fc = 0; ft = now; } }
@@ -2517,17 +2476,17 @@ function boothInit(eventId) {
     $("#pickHead").innerHTML = `<p class="eyebrow">${step}</p><h2>${title}</h2><p class="pick-help"><span>🤏 ↔</span> Pinch and slide to move <span>✌️</span> Hold a peace sign to choose <em>or click</em></p>`;
     $("#pickGrid").className = "pick-grid" + (items.length > 4 ? " many" : "");
     $("#pickGrid").innerHTML = (backTo ? `<button class="pick-card back" data-gi data-back><span class="pick-vis">←</span><b>Back</b><small>${backTo}</small></button>` : "") +
-      items.map((it, i) => `<button class="pick-card" data-gi data-i="${i}" role="radio" aria-checked="false">${it.tag ? `<em class="pick-tag">${it.tag}</em>` : ""}${it.name === "Boomerang" ? `<em class="pick-tag">GIF</em>` : ""}<span class="pick-vis"><canvas data-prev></canvas></span><b>${it.name}</b><small>${it.sub}</small></button>`).join("");
+      items.map((it, i) => `<button class="pick-card" data-gi data-i="${i}" role="radio" aria-checked="false">${it.name === "Boomerang" ? `<em class="pick-tag">GIF</em>` : ""}<span class="pick-vis"><canvas data-prev></canvas></span><b>${it.name}</b><small>${it.sub}</small></button>`).join("");
     $$("#pickGrid canvas[data-prev]").forEach((c, i) => c._d = items[i].d);
     $$("#pickGrid [data-i]").forEach(b => b.onclick = () => items[+b.dataset.i].go());
     const bk = $("#pickGrid [data-back]"); if (bk) bk.onclick = enterMode;
-    clearInterval(st.boomT); gScope = ""; const ti = items.findIndex(x => x.tag); gIdx = (backTo ? 1 : 0) + (ti > 0 ? ti : 0); gFocus(gIdx, true); previews(); }
+    clearInterval(st.boomT); gScope = ""; gIdx = backTo ? 1 : 0; gFocus(gIdx, true); previews(); }
   function enterMode() { showPicker("Step 2", "What do you want to take?", "", MODES.map(([k, name, sub, d]) => ({ name, sub, d: d(), go: () => pickMode(k) }))); }
   function pickMode(k) {
     if (k === "single") return startDesign(SINGLE, "single");
     if (k === "boom") return startDesign(SINGLE, "boom");
     if (k === "build") { bopts = defaultBuild(); return startDesign(buildDesign(bopts), "build"); }
-    if (k === "booth") { const grp = groupRecent(); return showPicker("Photo booth", grp ? "Choose a layout · wide ones fit a group" : "Choose a layout", "", Object.entries(LAYOUTS2).map(([key, d]) => ({ name: d.name, sub: d.sub, d, tag: grp && ["row3", "grid4", "feature"].includes(key) ? "Good for groups" : "", go: () => startDesign(d, "booth") })), "All options"); }
+    if (k === "booth") return showPicker("Photo booth", "Choose a layout", "", Object.values(LAYOUTS2).map(d => ({ name: d.name, sub: d.sub, d, go: () => startDesign(d, "booth") })), "All options");
     showPicker("Frame booth", "Choose a frame", "", Object.values(FRAMES).map(d => ({ name: d.name, sub: d.sub, d, go: () => startDesign(d, "frame") })), "All options");
   }
   function startDesign(d, m) { D = d; mode = m; total = d.n; shots = []; targetIdx = 0; retaking = false;
@@ -2691,7 +2650,6 @@ function boothInit(eventId) {
   $("#soundBtn").onclick = () => { sound = !sound; $("#soundBtn").classList.toggle("off", !sound); $("#soundBtn").setAttribute("aria-label", sound ? "Mute sounds" : "Unmute sounds"); };
   $("#cancelBtn").onclick = cancelCountdown;
   $$("#fxbar [data-fx]").forEach(b => b.onclick = () => { const k = b.dataset.fx; fxOn[k] = !fxOn[k]; b.setAttribute("aria-pressed", fxOn[k]); beep(1000, .03, .04); });
-  $$("#fxbar [data-face]").forEach(b => b.onclick = () => { face = b.dataset.face; $$("#fxbar [data-face]").forEach(x => x.setAttribute("aria-pressed", x === b)); beep(1000, .03, .04); if (face !== "none" && !faceDet) toast("Face stickers are still loading. Give it a second."); });
   $("#shutterBtn").onclick = () => state === "tutorial" ? (tutStep === 2 && tutPeace()) : startCountdown();
   $("#intensity .bar").onclick = e => { if (state !== "choose" && state !== "tutorial") return; const r = e.currentTarget.getBoundingClientRect(); amounts[current] = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); renderIntensity(); };
   const camOff = () => { cancelCountdown(); st.stream?.getTracks().forEach(t => t.stop()); st.stream = null; st.running = false; state = "off";
