@@ -1121,6 +1121,18 @@ body.booth-mode .modal{color:var(--ink)}body.booth-mode .modal .btn.ghost{color:
   .nw-badge{display:none}
 }
 @media (max-width:760px){.pick{justify-content:flex-start}}
+
+/* point-and-hold pointer */
+.gptr{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:200;pointer-events:none;opacity:0;transition:opacity .2s;display:grid;place-items:center}
+.gptr.show{opacity:1}
+.gptr svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.gptr .trk{fill:none;stroke:rgba(245,241,234,.25);stroke-width:4;transition:stroke .2s}
+.gptr .arc2{fill:none;stroke:#F5F1EA;stroke-width:4;stroke-linecap:round}
+.gptr i{width:14px;height:14px;border-radius:50%;background:#F5F1EA;box-shadow:0 0 0 2px rgba(20,17,16,.5),0 2px 10px rgba(0,0,0,.4);transition:transform .2s}
+.gptr:not(.on) svg{opacity:.5}
+.gptr.on i{transform:scale(.7)}
+.gptr.fire i{transform:scale(1.8);opacity:0;transition:transform .3s,opacity .3s}
+.gptr svg{filter:drop-shadow(0 0 2px rgba(0,0,0,.55))}
 </style>
 </head>
 <body>
@@ -2476,11 +2488,11 @@ function vBooth(id) {
     </div>
     <section class="bedit" id="bedit">
       <div class="bedit-prev"><canvas id="editCanvas" class="stamp-shadow"></canvas></div>
-      <div class="bedit-side"><div class="minicam"><canvas width="240" height="180"></canvas><span>🤏 Slide to move · ✌️ Hold to choose</span></div><div id="editCtl"></div></div>
+      <div class="bedit-side"><div class="minicam"><canvas width="240" height="180"></canvas><span>☝️ Point at a button and hold still</span></div><div id="editCtl"></div></div>
     </section>
     <section class="breview" id="breview">
       <div class="strip-wrap" id="stripWrap"><canvas id="strip" class="stamp-shadow"></canvas></div>
-      <div class="bside"><div class="minicam"><canvas width="240" height="180"></canvas><span>🤏 Slide to move · ✌️ Hold to choose</span></div><h2>Looking good</h2>
+      <div class="bside"><div class="minicam"><canvas width="240" height="180"></canvas><span>☝️ Point at a button and hold still</span></div><h2>Looking good</h2>
         <p>${TOUCH ? "Tap" : "Click"} any shot to retake it.${ev ? " When you're happy, publish it to the album." : " Download it or take another."}</p>
         ${ev ? `<button class="btn red lg" id="pubBtn" data-gi>Publish to album</button>` : ""}
         <button class="btn ${ev ? "dark-ghost" : "light lg"}" id="saveBtn" data-gi>${ICON.down} Download</button>
@@ -2494,12 +2506,14 @@ function vBooth(id) {
     <label>Filter scroll speed <input type="range" id="sStep" min="0.04" max="0.15" step="0.01" value="0.07"><span id="vStep"></span></label>
     <label>Strength speed <input type="range" id="sIStep" min="0.15" max="0.6" step="0.05" value="0.3"><span id="vIStep"></span></label>
     <label>Peace sign confidence <input type="range" id="sConf" min="0.4" max="0.95" step="0.05" value="0.6"><span id="vConf"></span></label>
+    <label>Point and hold time <input type="range" id="sDwell" min="600" max="2000" step="100" value="1200"><span id="vDwell"></span></label>
     <label>Peace sign hold <input type="range" id="sHold" min="300" max="1500" step="50" value="800"><span id="vHold"></span></label>
     <pre id="dstats">—</pre></div>
   </div>`;
 }
 
 function boothTeardown() {
+  document.querySelectorAll(".gptr").forEach(e => e.remove());
   if (!B) return;
   B.running = false; clearTimeout(B.cdTimer); clearInterval(B.boomT);
   B.stream?.getTracks().forEach(t => t.stop());
@@ -2513,7 +2527,7 @@ function boothInit(eventId) {
   const tmp = document.createElement("canvas"), tctx = tmp.getContext("2d");
   const st = B = { running: false, stream: null, cdTimer: null, onKey: null, onResize: null };
   let fxOn = { leak: false, dust: false, date: false }, boomFrames = [], boomCards = [], mode = "booth", D = LAYOUTS2.strip3, bopts = null, state = "intro", gIdx = 0, gScope = "", tutStep = 0, tutBase = { f: 0, a: 1 }, tutDone = false, current = 0, pos = 0, total = 3, shots = [], targetIdx = 0, retaking = false, timer = 3, sound = true;
-  const SET = { pinch: .32, step: .07, istep: .3, conf: .6, hold: 800 };
+  const SET = { pinch: .32, step: .07, istep: .3, conf: .6, hold: 800, dwell: 1200 };
   const amounts = FILTERS.map(() => 1), amt = () => amounts[current];
 
   function drawFiltered(ctx, f, w, h, fx = true, a = 1) {
@@ -2610,8 +2624,8 @@ function boothInit(eventId) {
       const g = res.gestures?.[i]?.[0] || { categoryName: "None", score: 0 };
       const pd = d2(lm[4], lm[8]) / (d2(lm[0], lm[9]) || 1), mx = 1 - (lm[4].x + lm[8].x) / 2, my = (lm[4].y + lm[8].y) / 2;
       h.cx = h.cx === null ? mx : h.cx * .5 + mx * .5; h.cy = h.cy === null ? my : h.cy * .5 + my * .5;
-      const [sxp, syp] = toStage(h.cx, h.cy); h.el.style.left = sxp * 100 + "%"; h.el.style.top = syp * 100 + "%"; h.el.classList.toggle("show", ["choose", "tutorial", "pick"].includes(state));
-      if (!h.pinching) { h.pin = pd < SET.pinch ? h.pin + 1 : 0; if (h.pin >= 2 && (state === "choose" || state === "tutorial" || menuMode())) startPinch(h); }
+      const [sxp, syp] = toStage(h.cx, h.cy); h.el.style.left = sxp * 100 + "%"; h.el.style.top = syp * 100 + "%"; h.el.classList.toggle("show", ["choose", "tutorial"].includes(state));
+      if (!h.pinching) { h.pin = pd < SET.pinch ? h.pin + 1 : 0; if (h.pin >= 2 && (state === "choose" || state === "tutorial")) startPinch(h); }
       else { h.rel = pd > SET.pinch * 1.6 ? h.rel + 1 : 0; if (h.rel >= 2) endPinch(h); }
       if (h.pinching) updateDrag(h);
       const isPeace = !h.pinching && g.categoryName === "Victory" && g.score >= SET.conf; if (isPeace) anyPeace = h;
@@ -2620,12 +2634,12 @@ function boothInit(eventId) {
     });
     Object.entries(HANDS).forEach(([k, h]) => { if (!h.seen) { if (h.pinching) endPinch(h); h.cx = null; h.el.classList.remove("show", "peace", "pinch", "blocked"); setArc(h, 0); dbg[k] = "—"; } });
     const anyPinch = Object.values(HANDS).some(h => h.pinching);
-    if (menuMode()) syncScope();
-    if (anyPeace && !anyPinch && (state === "choose" || state === "tutorial" || menuMode())) {
+    if (menuMode()) { syncScope(); dwell(lms, res, now); } else hidePtr();
+    if (anyPeace && !anyPinch && (state === "choose" || state === "tutorial")) {
       if (peaceHand !== anyPeace) { Object.values(HANDS).forEach(h => setArc(h, 0)); peaceHand = anyPeace; peaceSince = now; }
       const p = Math.min(1, (now - peaceSince) / SET.hold); setArc(anyPeace, p); setHold(p);
-      if (!peaceFired && p >= 1) { peaceFired = true; setHold(0); if (menuMode()) gClick(); else if (state === "tutorial") tutPeace(); else startCountdown(); }
-    } else { if (!anyPeace) { resetPeace(); peaceFired = false; } setHold(0); }
+      if (!peaceFired && p >= 1) { peaceFired = true; if (state === "tutorial") tutPeace(); else startCountdown(); }
+    } else if (!anyPeace) { resetPeace(); peaceFired = false; }
     $("#lgF").classList.toggle("on", !!owner.y); $("#lgI").classList.toggle("on", !!owner.x); $("#lgP").classList.toggle("on", !!peaceHand);
     if (state === "choose") setHint(!lms.length ? "Raise your hand in front of the camera" : Object.values(HANDS).some(h => h.axis === "blocked") ? "Your other hand is already doing that. Try the other direction." : "");
     dbg.hands = lms.length; dbg.fps = fps; $("#dstats").textContent = Object.entries(dbg).map(([k, v]) => `${k}: ${v}`).join("\n");
@@ -2663,7 +2677,31 @@ function boothInit(eventId) {
   const setArc = (h, p) => $(".arc", h.el).style.strokeDashoffset = 157 * (1 - p);
 
 
-  /* gesture menus (type picker, export, publish dialog): pinch + slide moves, hold ✌️ chooses */
+  /* point-and-hold: the index fingertip drives an on-screen pointer; resting on a button fills a ring, a full ring clicks it */
+  const ptr = document.createElement("div"); ptr.className = "gptr"; ptr.setAttribute("aria-hidden", "true");
+  ptr.innerHTML = `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="trk"/><circle cx="32" cy="32" r="26" class="arc2" stroke-dasharray="163.4" stroke-dashoffset="163.4"/></svg><i></i>`;
+  document.body.appendChild(ptr);
+  const pp = { x: null, y: null, el: null, since: 0, done: null, lost: 0 };
+  function hidePtr() { ptr.classList.remove("show"); if (pp.el) pp.el.style.setProperty("--hold", 0); pp.el = null; pp.done = null; pp.x = null; }
+  function dwell(lms, res, now) {
+    if (!lms.length) { if (++pp.lost > 6) hidePtr(); return; }
+    pp.lost = 0;
+    let k = 0; (res.handedness || []).forEach((hd, i) => { if (hd?.[0]?.categoryName === "Right") k = i; });
+    const tip = lms[k][8], amp = v => Math.max(0, Math.min(1, (v - .5) * 1.7 + .5));
+    let vx, vy; const stg = $("#stage"), r = stg && stg.offsetParent && state === "pick" && !document.querySelector(".modal-bg") ? stg.getBoundingClientRect() : null;
+    if (r) { const [sx, sy] = toStage(amp(1 - tip.x), amp(tip.y)); vx = r.left + sx * r.width; vy = r.top + sy * r.height; }
+    else { vx = amp(1 - tip.x) * innerWidth; vy = amp(tip.y) * innerHeight; }
+    pp.x = pp.x === null ? vx : pp.x + (vx - pp.x) * .35; pp.y = pp.y === null ? vy : pp.y + (vy - pp.y) * .35;
+    ptr.style.transform = `translate(${pp.x}px,${pp.y}px)`; ptr.classList.add("show");
+    const items = gItems(), hit = document.elementFromPoint(pp.x, pp.y), el = hit && items.find(b => b === hit || b.contains(hit));
+    if (el !== pp.el) { if (pp.el) pp.el.style.setProperty("--hold", 0); pp.el = el || null; pp.since = now; if (el) { gFocus(items.indexOf(el)); } if (pp.done && pp.done !== el) pp.done = null; }
+    ptr.classList.toggle("on", !!el);
+    const p = el && pp.done !== el ? Math.min(1, (now - pp.since) / SET.dwell) : 0;
+    $(".arc2", ptr).style.strokeDashoffset = 163.4 * (1 - p); if (el) el.style.setProperty("--hold", p);
+    if (el && p >= 1) { pp.done = el; el.style.setProperty("--hold", 0); ptr.classList.add("fire"); setTimeout(() => ptr.classList.remove("fire"), 300); gClick(); pp.el = null; }
+  }
+
+  /* gesture menus (type picker, export, publish dialog): point and hold to choose */
   const menuMode = () => st.running && (state === "pick" || state === "review" || state === "edit");
   const gItems = () => { const m = document.querySelector(".modal-bg"); return m ? $$("button", m).filter(b => !b.disabled) : state === "pick" ? $$("#pick [data-gi]") : state === "review" ? $$("#breview [data-gi]").filter(b => b.offsetParent) : state === "edit" ? $$("#bedit [data-gi]") : []; };
   function syncScope() { const key = (document.querySelector(".modal-bg") ? "modal" : state) + gItems().length; if (key !== gScope) { gScope = key; gFocus(key.startsWith("modal") ? gItems().length - 1 : gIdx, true); } }
@@ -2692,7 +2730,7 @@ function boothInit(eventId) {
   function showPicker(step, title, help, items, backTo) {
     state = "pick"; cancelCountdown(); $("#stage").style.display = ""; $("#breview").classList.remove("show"); $("#bedit").classList.remove("show"); $("#tut").style.display = "none"; $("#pick").style.display = "flex"; $("#stage").classList.add("menu");
     setHint(""); $("#bstep").textContent = "";
-    $("#pickHead").innerHTML = `<p class="eyebrow">${step}</p><h2>${title}</h2><p class="pick-help"><span>🤏 ↔</span> Pinch and slide to move <span>✌️</span> Hold a peace sign to choose <em>or ${TOUCH ? "tap" : "click"}</em></p>`;
+    $("#pickHead").innerHTML = `<p class="eyebrow">${step}</p><h2>${title}</h2><p class="pick-help"><span>☝️</span> Point at an option and hold still until the ring fills <em>or ${TOUCH ? "tap" : "click"}</em></p>`;
     $("#pickGrid").className = "pick-grid" + (items.length > 4 ? " many" : "");
     $("#pickGrid").innerHTML = (backTo ? `<button class="pick-card back" data-gi data-back><span class="pick-vis">←</span><b>Back</b><small>${backTo}</small></button>` : "") +
       items.map((it, i) => `<button class="pick-card" data-gi data-i="${i}" role="radio" aria-checked="false">${it.name === "Boomerang" ? `<em class="pick-tag">GIF</em>` : ""}<span class="pick-vis"><canvas data-prev></canvas></span><b>${it.name}</b><small>${it.sub}</small></button>`).join("");
@@ -2866,7 +2904,7 @@ function boothInit(eventId) {
   const seg = (id, cb) => $$(`#${id} button`).forEach(b => b.onclick = () => { $$(`#${id} button`).forEach(x => x.classList.toggle("on", x === b)); cb(b.dataset.v); });
   seg("timerSeg", v => timer = +v);
   const bind = (id, key, fmt) => { const el = $("#" + id), out = $("#v" + id.slice(1)); const f = () => { SET[key] = +el.value; out.textContent = fmt(+el.value); }; el.oninput = f; f(); };
-  bind("sPinch", "pinch", v => v.toFixed(2)); bind("sStep", "step", v => v.toFixed(2)); bind("sIStep", "istep", v => v.toFixed(2)); bind("sConf", "conf", v => v.toFixed(2)); bind("sHold", "hold", v => v + "ms");
+  bind("sPinch", "pinch", v => v.toFixed(2)); bind("sStep", "step", v => v.toFixed(2)); bind("sIStep", "istep", v => v.toFixed(2)); bind("sConf", "conf", v => v.toFixed(2)); bind("sHold", "hold", v => v + "ms"); bind("sDwell", "dwell", v => (v / 1000).toFixed(1) + "s");
   $("#tuneBtn").onclick = () => $("#tune").classList.toggle("show");
   $("#soundBtn").onclick = () => { sound = !sound; $("#soundBtn").classList.toggle("off", !sound); $("#soundBtn").setAttribute("aria-label", sound ? "Mute sounds" : "Unmute sounds"); };
   $("#cancelBtn").onclick = cancelCountdown;
