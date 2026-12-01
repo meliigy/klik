@@ -9,140 +9,9 @@
  * geometry, materials and scene are created once.
  */
 import * as THREE from "../vendor/three.module.min.js";
-
-/* ---------- constants ---------- */
-const TW = 1000, TH = 1400;                 // texture size, 5:7
-const CW = 5, CH = 7, RAD = 0.3; // card size in scene units
+import { TW, TH, ZONES, clamp, ease, mixHex, loadImg, paintFront, paintInsideLeft, paintInsideRight, paintBack } from "./card-paint.js";
+const CW = 5, CH = 7, RAD = 0.3;  // card size in scene units
 const PITCH_MAX = 40, ZOOM_MIN = 0.75, ZOOM_MAX = 1.9;
-const FONT_TITLE = `"La Machine Company", "Courier New", monospace`;
-const FONT_MONO = `"Fragment Mono", ui-monospace, monospace`;
-const FONT_SANS = `"Switzer", system-ui, sans-serif`;
-const FONT_HAND = `"Caveat", cursive`;
-
-/* ---------- small helpers ---------- */
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const ease = t => 1 - Math.pow(1 - t, 3);
-const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
-const mixHex = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
-const rgba = (h, a) => `rgba(${hex(h).join(",")},${a})`;
-const imgs = new Map();
-const loadImg = src => {
-  if (!src) return Promise.resolve(null);
-  if (!imgs.has(src)) imgs.set(src, new Promise(res => { const i = new Image(); i.decoding = "async"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
-  return imgs.get(src);
-};
-function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-function wrap(g, text, maxW) {
-  const words = String(text).split(/\s+/).filter(Boolean), lines = []; let line = "";
-  for (const w of words) { const t = line ? line + " " + w : w; if (g.measureText(t).width <= maxW || !line) line = t; else { lines.push(line); line = w; } }
-  if (line) lines.push(line);
-  return lines;
-}
-function clampLines(g, lines, maxW, max) {
-  if (lines.length <= max) return lines;
-  const out = lines.slice(0, max); let last = out[max - 1];
-  while (last.length && g.measureText(last + "…").width > maxW) last = last.slice(0, -1);
-  out[max - 1] = last.trimEnd() + "…"; return out;
-}
-const setSpacing = (g, px) => { if ("letterSpacing" in g) g.letterSpacing = px + "px"; };
-
-/* ---------- 2D painters ---------- */
-function paper(g, d, A) {
-  const tint = d.theme.color || "#2a2a2a";
-  g.fillStyle = mixHex("#ffffff", tint, d.theme.color ? 0.05 : 0.025); g.fillRect(0, 0, TW, TH);
-  if (A.paper) { g.save(); g.globalAlpha = 0.28; g.globalCompositeOperation = "multiply"; g.drawImage(A.paper, 0, 0, TW, TH); g.restore(); }
-  g.fillStyle = rgba(d.theme.color ? tint : "#9a9a9a", 0.32);
-  for (let y = 25; y < TH; y += 25) for (let x = 25; x < TW; x += 25) { g.beginPath(); g.arc(x, y, 1.6, 0, 6.283); g.fill(); }
-}
-function frame(g, d) {
-  const c = d.theme.color || "#1f1f1f";
-  g.save(); g.strokeStyle = rgba(c, 0.6); g.lineWidth = 3; roundRect(g, 38, 38, TW - 76, TH - 76, 30); g.stroke();
-  g.strokeStyle = rgba(c, 0.28); g.lineWidth = 1.5; roundRect(g, 52, 52, TW - 104, TH - 104, 22); g.stroke(); g.restore();
-}
-
-export function paintFront(g, d, A) {
-  paper(g, d, A); frame(g, d);
-  const maxW = TW - 170, empty = !d.title.trim(), text = empty ? "Your event name" : d.title.trim();
-  // title: one line if it fits, otherwise wrap (up to three lines) and shrink
-  let size = 96, lines = [text];
-  g.font = `${size}px ${FONT_TITLE}`;
-  while (size > 64 && g.measureText(text).width > maxW) { size -= 2; g.font = `${size}px ${FONT_TITLE}`; }
-  if (g.measureText(text).width > maxW) {
-    for (size = 80; size >= 48; size -= 4) { g.font = `${size}px ${FONT_TITLE}`; lines = wrap(g, text, maxW); if (lines.length <= 3 && lines.every(l => g.measureText(l).width <= maxW)) break; }
-    lines = clampLines(g, lines, maxW, 3);
-  }
-  g.fillStyle = empty ? "rgba(33,33,33,.32)" : "#212121"; g.textAlign = "center"; g.textBaseline = "alphabetic";
-  const lh = size * 1.12; let y = 165 + size * .8;
-  lines.forEach((l, i) => g.fillText(l, TW / 2, y + i * lh));
-  let bottom = y + (lines.length - 1) * lh + size * .3;
-  // illustration, kept at its own proportions
-  if (A.ill) {
-    const boxW = 560, boxH = 640, s = Math.min(boxW / A.ill.naturalWidth, boxH / A.ill.naturalHeight), w = A.ill.naturalWidth * s, h = A.ill.naturalHeight * s;
-    const top = Math.max(bottom + 70, 380);
-    g.drawImage(A.ill, (TW - w) / 2, top, w, h); bottom = top + h;
-  } else bottom = Math.max(bottom, 520);
-  // date
-  g.font = `400 30px ${FONT_MONO}`; setSpacing(g, 5); g.fillStyle = d.date ? "#424242" : "rgba(66,66,66,.35)";
-  g.fillText((d.date || "Event date").toUpperCase(), TW / 2, Math.min(bottom + 90, TH - 230)); setSpacing(g, 0);
-  // maker's mark
-  if (A.logo) { const w = 128, h = w * 65 / 211; g.globalAlpha = .55; g.drawImage(A.logo, (TW - w) / 2, TH - 150, w, h); g.globalAlpha = 1; }
-}
-
-function stamp(g, x, y, A, rot = 4) {
-  g.save(); g.translate(x, y); g.rotate(rot * Math.PI / 180);
-  g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 10; g.shadowOffsetY = 3; g.fillStyle = "#fafafa"; g.fillRect(-78, -100, 156, 200); g.shadowColor = "transparent";
-  if (A.stamp) { const iw = A.stamp.naturalWidth, ih = A.stamp.naturalHeight, r = Math.max(140 / iw, 184 / ih); g.save(); g.beginPath(); g.rect(-70, -92, 140, 184); g.clip(); g.drawImage(A.stamp, -iw * r / 2, -ih * r / 2, iw * r, ih * r); g.restore(); }
-  else { g.fillStyle = "#111"; g.fillRect(-70, -92, 140, 184); }
-  g.restore();
-}
-function label(g, text, x, y, align = "left") { g.font = `400 18px ${FONT_MONO}`; setSpacing(g, 3); g.fillStyle = "#757575"; g.textAlign = align; g.fillText(text.toUpperCase(), x, y); setSpacing(g, 0); }
-
-/* inside, left page (back of the cover): the hosts' note */
-export function paintInsideLeft(g, d, A) {
-  paper(g, d, A); frame(g, d);
-  const L = 110, R = TW - 110, note = d.back.note.trim();
-  stamp(g, R - 70, 200, A);
-  label(g, "A note for our guests", L, 150);
-  g.font = `500 56px ${FONT_HAND}`; g.textAlign = "left"; g.textBaseline = "alphabetic"; g.fillStyle = note ? "#2b3a67" : "rgba(43,58,103,.35)";
-  const lines = note ? clampLines(g, note.split("\n").flatMap(p => wrap(g, p, R - L)), R - L, 9) : wrap(g, "Your message to guests appears here.", R - L);
-  const lh = 74, top = Math.max(420, (TH - lines.length * lh) / 2);
-  lines.forEach((l, i) => g.fillText(l, L, top + i * lh));
-  if (d.back.hosts) { g.font = `600 58px ${FONT_HAND}`; g.fillStyle = "#2b3a67"; g.textAlign = "right"; g.fillText("— " + d.back.hosts, R, Math.min(TH - 170, top + lines.length * lh + 90)); }
-}
-
-/* inside, right page: the event details */
-export function paintInsideRight(g, d, A) {
-  paper(g, d, A); frame(g, d);
-  const L = 110, R = TW - 110, mid = TW / 2;
-  if (A.logo) g.drawImage(A.logo, L, 120, 150, 150 * 65 / 211);
-  label(g, "You're invited to", L, 300);
-  const t = d.title.trim() || "Your event name";
-  let size = 72; g.font = `${size}px ${FONT_TITLE}`; let lines = wrap(g, t, R - L);
-  while ((lines.length > 2 || lines.some(l => g.measureText(l).width > R - L)) && size > 44) { size -= 4; g.font = `${size}px ${FONT_TITLE}`; lines = wrap(g, t, R - L); }
-  lines = clampLines(g, lines, R - L, 2);
-  g.fillStyle = d.title.trim() ? "#212121" : "rgba(33,33,33,.32)"; g.textAlign = "left";
-  lines.forEach((l, i) => g.fillText(l, L, 300 + size * 1.25 + i * size * 1.12));
-  const rows = [["When", d.back.when], ["Where", d.back.where], ["Hosted by", d.back.hosts], ["Dress code", d.back.dress]];
-  const top = 640, rh = 165;
-  g.strokeStyle = "rgba(20,17,16,.18)"; g.lineWidth = 2; g.beginPath();
-  for (let i = 0; i <= 2; i++) { g.moveTo(L, top + i * rh); g.lineTo(R, top + i * rh); }
-  g.moveTo(mid, top); g.lineTo(mid, top + 2 * rh); g.stroke();
-  rows.forEach(([k, v], i) => {
-    const x = i % 2 ? mid + 28 : L, y = top + Math.floor(i / 2) * rh + 48, w = i % 2 ? R - mid - 28 : mid - L - 28;
-    label(g, k, x, y);
-    g.font = `600 30px ${FONT_SANS}`; g.fillStyle = v ? "#212121" : "#bdbdbd"; g.textAlign = "left";
-    clampLines(g, wrap(g, v || "—", w), w, 2).forEach((l, j) => g.fillText(l, x, y + 48 + j * 36));
-  });
-  g.font = `500 22px ${FONT_SANS}`; g.fillStyle = "#757575"; g.textAlign = "left"; g.fillText("Memories collected with KLIK", L, TH - 120);
-}
-
-/* outside back */
-export function paintBack(g, d, A) {
-  paper(g, d, A);
-  if (A.logo) { const w = 240; g.drawImage(A.logo, (TW - w) / 2, TH / 2 - 60, w, w * 65 / 211); }
-  g.textAlign = "center"; label(g, "Memories collected with KLIK", TW / 2, TH - 130, "center");
-  if (d.theme.name) label(g, d.theme.name + " edition", TW / 2, TH / 2 + 80, "center");
-}
 
 /* ---------- geometry ---------- */
 function cardShape() {
@@ -199,14 +68,16 @@ export async function createCardScene(stage, opts = {}) {
   const paperMat = map => new THREE.MeshStandardMaterial({ map, roughness: 0.92, metalness: 0 });
   const M = Object.fromEntries(Object.entries(T).map(([k, t]) => [k, paperMat(t)]));
   const edgeM = new THREE.MeshStandardMaterial({ color: 0xf1ede6, roughness: 0.95, metalness: 0 });
-  const leaf = (front, back) => {
+  const faces = [];
+  const leaf = (front, back, fk, bk) => {
     const g = new THREE.Group(), f = new THREE.Mesh(faceG, front), b = new THREE.Mesh(faceG, back);
     f.position.z = LEAF / 2 + 0.001; b.rotation.y = Math.PI; b.position.z = -LEAF / 2 - 0.001;
+    f.userData.face = fk; b.userData.face = bk; faces.push(f, b);
     g.add(new THREE.Mesh(sideG, [edgeM, edgeM]), f, b); return g;
   };
-  const base = leaf(M.inR, M.back); base.position.z = -LEAF / 2 - 0.003;
+  const base = leaf(M.inR, M.back, "inR", "back"); base.position.z = -LEAF / 2 - 0.003;
   const hinge = new THREE.Group(); hinge.position.set(-CW / 2, 0, 0);
-  const cover = leaf(M.cover, M.inL); cover.position.set(CW / 2, 0, LEAF / 2 + 0.003); hinge.add(cover);
+  const cover = leaf(M.cover, M.inL, "cover", "inL"); cover.position.set(CW / 2, 0, LEAF / 2 + 0.003); hinge.add(cover);
   const card = new THREE.Group(); card.add(base, hinge);
   const pivot = new THREE.Group(); pivot.add(card); scene.add(pivot);
   const shadowT = shadowTexture();
@@ -216,7 +87,7 @@ export async function createCardScene(stage, opts = {}) {
   const ini = opts.initial || { yaw: -14, pitch: 4, zoom: 1, open: 0 };
   const s = { yaw: ini.yaw, pitch: ini.pitch, tYaw: ini.yaw, tPitch: ini.pitch, vYaw: 0, vPitch: 0, zoom: ini.zoom, tZoom: ini.zoom, open: ini.open || 0, tOpen: ini.open || 0,
     hx: 0, hy: 0, hover: false, k: .16, idle: 1, lastAct: 0, t0: performance.now(), view: "", hyS: 0, hpS: 0 };
-  let design = null, fade = null, edgeTarget = new THREE.Color(0xf1ede6), disposed = false, raf = 0;
+  let design = null, painted = null, fade = null, edgeTarget = new THREE.Color(0xf1ede6), disposed = false, raf = 0;
 
   let fitH = 20, fitW = 20;
   const resize = () => {
@@ -233,16 +104,17 @@ export async function createCardScene(stage, opts = {}) {
   const g2 = c => c.getContext("2d");
   const loadAssets = async d => { const [paperImg, ill, st, logo] = await Promise.all([loadImg(opts.paperSrc), loadImg(d.illus), loadImg(d.theme.swatch), loadImg(opts.logoSrc)]); return { paper: paperImg, ill, stamp: st, logo }; };
   const keys = {
-    cover: d => JSON.stringify([d.title, d.date, d.theme, d.illus]),
-    inL: d => JSON.stringify([d.back.note, d.back.hosts, d.theme]),
-    inR: d => JSON.stringify([d.title, d.back, d.theme]),
+    cover: d => JSON.stringify([d.title, d.date, d.theme, d.illus, ["title", "date", "illus", "style"].includes(d.hl) && d.hl]),
+    inL: d => JSON.stringify([d.back.note, d.back.hosts, d.theme, d.rec, ["note", "rec"].includes(d.hl) && d.hl]),
+    inR: d => JSON.stringify([d.title, d.back, d.theme, ["when", "where", "hosts", "dress"].includes(d.hl) && d.hl]),
     back: d => JSON.stringify([d.theme]),
   };
   const painters = { cover: paintFront, inL: paintInsideLeft, inR: paintInsideRight, back: paintBack };
   let seq = 0;
   async function setDesign(d) {
-    const my = ++seq, old = design; design = d;
+    const my = ++seq; design = d;
     const A = await loadAssets(d); if (my !== seq || disposed) return;
+    const old = painted; painted = d;
     for (const k of Object.keys(C)) {
       if (old && keys[k](old) === keys[k](d)) continue;
       if (k === "cover") {
@@ -262,7 +134,7 @@ export async function createCardScene(stage, opts = {}) {
     if (e.button > 0) return;
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); stage.setPointerCapture?.(e.pointerId); act();
     if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: s.tZoom }; drag = null; return; }
-    drag = { x: e.clientX, y: e.clientY, t: performance.now(), mouse: e.pointerType === "mouse" }; s.k = .22; s.vYaw = s.vPitch = 0; stage.classList.add("drag");
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), mouse: e.pointerType === "mouse" }; s.k = .22; s.vYaw = s.vPitch = 0; stage.classList.add("drag");
   };
   const onMove = e => {
     const r = stage.getBoundingClientRect();
@@ -276,7 +148,22 @@ export async function createCardScene(stage, opts = {}) {
     if (drag.mouse || Math.abs(dy) > Math.abs(dx)) { s.tPitch = clamp(s.tPitch - dy * .35, -PITCH_MAX, PITCH_MAX); s.vPitch = -dy * .35 * k; }
     drag.x = e.clientX; drag.y = e.clientY; drag.t = now; act();
   };
-  const onUp = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (drag && !pointers.size) { drag = null; stage.classList.remove("drag"); if (reduce) s.vYaw = s.vPitch = 0; } };
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function pick(cx, cy) {
+    const r = stage.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(faces, false)[0]; if (!hit || !hit.uv) return;
+    const face = hit.object.userData.face, px = hit.uv.x * TW, py = (1 - hit.uv.y) * TH, z = ZONES[face] || {};
+    const zone = Object.keys(z).find(k => { const [x, y, w, h] = z[k]; return px >= x - 30 && px <= x + w + 30 && py >= y - 30 && py <= y + h + 30; });
+    if (!zone) return;
+    // screen rectangle of the zone, for editors placed over the card
+    const [x, y, w, h] = z[zone], pts = [[x, y], [x + w, y + h]].map(([u, v]) => new THREE.Vector3(u / TW * CW - CW / 2, CH / 2 - v / TH * CH, 0).applyMatrix4(hit.object.matrixWorld).project(camera));
+    const sx = pts.map(p => (p.x + 1) / 2 * r.width), sy = pts.map(p => (1 - p.y) / 2 * r.height);
+    opts.onPick && opts.onPick({ face, zone, rect: { left: Math.min(...sx), top: Math.min(...sy), width: Math.abs(sx[1] - sx[0]), height: Math.abs(sy[1] - sy[0]) } });
+  }
+  const onUp = e => {
+    const start = drag && drag.start; pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null;
+    if (drag && !pointers.size) { const moved = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); drag = null; stage.classList.remove("drag"); if (reduce) s.vYaw = s.vPitch = 0; if (moved < 6) { s.vYaw = s.vPitch = 0; s.tYaw = s.yaw; s.tPitch = s.pitch; pick(e.clientX, e.clientY); } }
+  };
   const onLeave = () => { s.hover = false; };
   const onWheel = e => { e.preventDefault(); s.tZoom = clamp(s.tZoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), ZOOM_MIN, ZOOM_MAX); act(); };
   const onKey = e => {
@@ -362,5 +249,5 @@ export async function createCardScene(stage, opts = {}) {
   await opts.fontsReady;
   await setDesign(opts.design);
   s.t0 = performance.now(); raf = requestAnimationFrame(frameLoop);
-  return { setDesign, turnTo, turnBy, view, setOpen, zoomBy, reset, dispose, state: () => ({ yaw: s.yaw, pitch: s.pitch, zoom: s.tZoom, open: s.open }) };
+  return { setDesign, turnTo, turnBy, view, setOpen, zoomBy, reset, dispose, snapshot: f => C[f].toDataURL("image/jpeg", .88), state: () => ({ yaw: s.yaw, pitch: s.pitch, zoom: s.tZoom, open: s.open }) };
 }

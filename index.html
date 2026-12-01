@@ -1178,6 +1178,124 @@ body.booth-mode .modal{color:var(--ink)}body.booth-mode .modal .btn.ghost{color:
   .nw-st:not(.on) span{display:none}
   .nw-turn button{padding:9px 11px}
 }
+
+/* wizard v5: templates, optional tag, outcome cards, chips, recap */
+.nw-opt{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.1);font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#bdbdbd}
+.nw-tpls{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.nw-tpl{flex:none;width:96px;display:flex;flex-direction:column;gap:6px;text-align:left;color:#bdbdbd;font:500 12px/1.2 var(--sans)}
+.nw-tpl-bg{position:relative;display:grid;place-items:center;height:110px;border-radius:12px;background:center/cover;border:1px solid rgba(255,255,255,.12);transition:transform .15s,box-shadow .2s}
+.nw-tpl-card{width:58px;height:80px;border-radius:5px;background:#fbfaf7 radial-gradient(circle,#d4d4d4 .7px,transparent 1px) center/7px 7px;box-shadow:0 6px 14px rgba(0,0,0,.35);display:grid;place-items:center;padding:6px}
+.nw-tpl-card img{width:100%;height:auto}
+.nw-tpl-card em{font:400 9px/1.1 "La Machine Company",monospace;color:#212121;font-style:normal;text-align:center}
+.nw-tpl:hover .nw-tpl-bg{transform:translateY(-2px)}
+.nw-tpl.on .nw-tpl-bg{box-shadow:0 0 0 2px #fafafa}
+.nw-tpl.on b{color:#fafafa}
+.nw-tpl b{font-weight:600}
+.nw-act-r{display:flex;gap:8px;align-items:center}
+.nw-btn.text{border-color:transparent;color:#bdbdbd;background:none}
+.nw-btn.text:hover{color:#fafafa}
+.nw-outs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nw-out{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:12px;background:var(--nw-field);border:1px solid var(--nw-field-line);color:var(--nw-text);transition:border-color .2s,background .2s}
+.nw-out b{display:block;font:600 14px/1.3 var(--sans);margin-bottom:4px}
+.nw-out small{display:block;font-size:12.5px;line-height:1.45;color:var(--nw-muted)}
+.nw-out.on{border-color:#fafafa;box-shadow:inset 0 0 0 1px #fafafa;background:rgba(255,255,255,.06)}
+.nw-phone{flex:none;width:52px;height:92px;border-radius:12px;background:#1d1d1d;border:2px solid #3a3a3a;padding:4px}
+.nw-phone .scr{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;border-radius:8px;background:#f5f1ea;padding:6px 5px}
+.nw-phone i{display:block;font-style:normal}
+.ph-card{width:24px;height:30px;border-radius:3px;background:color-mix(in srgb,var(--th,#859774) 55%,#fff)}
+.ph-line{width:100%;height:3px;border-radius:2px;background:#d6d0c6}.ph-line.s{width:65%}
+.ph-btn{margin-top:auto;width:100%;padding:3px 0;border-radius:3px;background:#141110;color:#f5f1ea;font:600 7px/1 var(--sans);text-align:center}
+.ph-wait{font-size:11px;line-height:1}
+.nw-chips{display:flex;flex-wrap:wrap;gap:8px}
+.nw-chip{padding:9px 14px;border-radius:999px;border:1px solid var(--nw-field-line);background:var(--nw-field);color:#e0e0e0;font:500 13px/1 var(--sans)}
+.nw-chip.on{background:#fafafa;color:#141110;border-color:#fafafa}
+.nw-hint{margin-top:6px;font-size:12px;color:#757575}
+.nw-recap{border-radius:12px;border:1px solid var(--nw-field-line);overflow:hidden}
+.nw-recap div{display:grid;grid-template-columns:80px 1fr auto;gap:14px;align-items:center;padding:12px 16px;font-size:14px;border-top:1px solid var(--nw-field-line)}
+.nw-recap div:first-child{border-top:0}
+.nw-recap span{color:var(--nw-muted)}.nw-recap em{font-style:normal;color:#e0e0e0;word-break:break-word}
+.nw-guest{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:12px;border:1px dashed rgba(255,255,255,.25);color:#fafafa}
+.nw-guest:hover{background:rgba(255,255,255,.05)}
+.nw-guest b{display:block;font:600 14px/1.3 var(--sans)}.nw-guest small{display:block;font-size:12.5px;color:var(--nw-muted)}
+@media (max-width:640px){.nw-outs{grid-template-columns:1fr}.nw-act-r .nw-btn.text{padding-inline:8px}}
+
+/* inline title editor + tip on the card */
+.nw-inline{position:absolute;z-index:6;height:52px;padding:0 14px;border-radius:10px;border:2px dashed rgba(20,17,16,.6);background:rgba(255,255,255,.96);font:400 26px/1 "La Machine Company","Courier New",monospace;color:#212121;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);outline:none}
+.nw-tip{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:3;margin:0;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font:500 12px/1.3 var(--sans);color:#e0e0e0;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.nw-stage.used ~ .nw-tip{opacity:0}
+@media (max-width:640px){.nw-tip{top:auto;bottom:64px;font-size:11px}}
+/* recorder */
+.nw-rec{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);color:#fafafa}
+.rec-row{display:flex;gap:14px;align-items:center}
+.rec-ic{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--th,#859774) 45%,#222);color:#fafafa}
+.rec-ic.warn{background:#7a2a20;font:700 18px var(--sans)}
+.rec-meta{min-width:0}.rec-meta b{display:flex;align-items:center;gap:8px;font:600 14px/1.3 var(--sans)}.rec-meta small{display:block;margin-top:3px;font-size:12.5px;line-height:1.45;color:#9e9e9e}
+.rec-acts{display:flex;gap:8px;flex-wrap:wrap}
+.rec-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font:600 13px/1 var(--sans);color:#fafafa}
+.rec-btn:hover{background:rgba(255,255,255,.08)}
+.rec-btn.primary{background:#fafafa;color:#141110;border-color:#fafafa}
+.rec-btn.danger{color:#ff9e93;border-color:rgba(255,158,147,.35)}
+.rec-wave{flex:none;width:180px;height:44px;border-radius:8px;background:rgba(0,0,0,.35);padding:4px}
+.rec-thumb{flex:none;width:96px;height:72px;border-radius:10px;overflow:hidden;background:#000}
+.rec-thumb video{width:100%;height:100%;object-fit:cover}
+.rec-thumb.live video{transform:scaleX(-1)}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#ff5a4e;animation:recb 1s infinite}
+@keyframes recb{50%{opacity:.25}}
+.nw-rec.on-light{background:#141110;border-color:#141110}
+/* guest player */
+.recp{border-radius:14px;background:#141110;color:#f5f1ea;overflow:hidden}
+.recp-row{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px}
+.recp-btn{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#f5f1ea;color:#141110}
+.recp-body{flex:1;min-width:0}.recp-body b{display:block;font:600 14px/1.3 var(--sans);margin-bottom:7px}
+.recp-bar{height:4px;border-radius:4px;background:rgba(245,241,234,.2);overflow:hidden}.recp-bar i{display:block;height:100%;width:0;background:#f5f1ea;transition:width .25s linear}
+.recp-t{font:400 12px var(--mono);color:rgba(245,241,234,.7)}
+.recp-vid{display:none;width:100%;max-height:340px;background:#000}
+.recp.playing .recp-vid,.recp-vid[src]:not([src=""]){display:block}
+/* invite card (guests) */
+.join2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;align-items:center;max-width:1100px;margin:0 auto}
+.join2-h{font-size:clamp(34px,4vw,52px);line-height:1.02;margin:4px 0 8px}
+.join2-side{max-width:460px}
+.inv{display:flex;flex-direction:column;align-items:center;gap:18px}
+.inv-book{position:relative;width:min(260px,40vw);aspect-ratio:5/7;perspective:1800px;cursor:pointer;transition:transform .9s cubic-bezier(.6,.05,.3,1);opacity:0}
+.inv.ready .inv-book{opacity:1;transition:transform .9s cubic-bezier(.6,.05,.3,1),opacity .4s}
+.inv.open .inv-book{transform:translateX(50%)}
+.inv-page,.inv-leaf,.inv-f,.inv-b{position:absolute;inset:0}
+.inv-leaf{transform-origin:left center;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.6,.05,.3,1)}
+.inv.open .inv-leaf{transform:rotateY(-172deg)}
+.inv-f,.inv-b{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.inv-b{transform:rotateY(180deg)}
+.inv canvas{display:block;width:100%;height:100%;border-radius:12px;box-shadow:0 18px 40px rgba(20,17,16,.22),0 2px 6px rgba(20,17,16,.12)}
+.inv-open{font:600 13px/1 var(--sans);padding:9px 16px;border-radius:999px;border:1px solid var(--rule);background:var(--card);color:var(--ink)}
+.inv.open .inv-open{transform:translateX(0)}
+@media (max-width:860px){.join2{grid-template-columns:1fr;gap:28px}.join2-side{max-width:none}.inv-book{width:min(200px,42vw)}}
+.modal:has(.pv-guest){width:min(980px,100%);padding:22px}
+.pv-top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.pv-top p{flex:1;margin:0}
+.pv-guest .join2{gap:36px}
+/* created */
+.done{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:center;max-width:1080px;margin:0 auto}
+.done-card{display:grid;place-items:center;perspective:1200px}
+.done-fly{position:relative;width:min(300px,70vw);aspect-ratio:5/7;opacity:0;transform:translate(-60px,80px) rotate(-14deg) scale(.86)}
+.done.go .done-fly{animation:fly 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes fly{60%{opacity:1;transform:translate(10px,-10px) rotate(3deg) scale(1.02)}100%{opacity:1;transform:none}}
+.done-fly canvas{width:100%;height:100%;display:block;border-radius:14px;box-shadow:0 30px 60px rgba(20,17,16,.25)}
+.done-pm{position:absolute;right:-28px;top:-26px;width:130px;opacity:0;transform:scale(1.4) rotate(-12deg)}
+.done.go .done-pm{animation:pm .5s .95s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes pm{to{opacity:.92;transform:scale(1) rotate(-12deg)}}
+.done-row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 24px}
+.done-qr{display:flex;gap:16px;align-items:center;margin-bottom:28px}.done-qr .qr{width:110px;height:110px}
+.done-next{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+@media (max-width:860px){.done{grid-template-columns:1fr;gap:36px}}
+@media (prefers-reduced-motion:reduce){.done-fly,.done-pm{opacity:1!important;transform:none!important;animation:none!important}}
+/* mobile: keep the card in view while the form scrolls */
+@media (max-width:640px){
+  .nw-panel{position:sticky;top:84px;z-index:4;height:38svh;min-height:260px;aspect-ratio:auto;max-height:none;box-shadow:0 18px 30px rgba(0,0,0,.45)}
+  .nw-zoom{display:none}
+  .nw-panel .nw-turn{transform:scale(.92)}
+}
+
+.pv-guest,.pv-guest h1,.pv-guest label,.pv-guest .join2-h{color:var(--ink)}
+.pv-guest .btn.ghost{color:var(--ink);border-color:var(--rule);background:transparent}
+.pv-guest .input{background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1635,15 +1753,15 @@ let draft = null;
 const BGS = [["Green","#859774"],["Coral","#d38960"],["Olive","#686849"],["Sky","#abb0ab"],["Sand","#9b8569"],["Sage","#c4d0bd"],["Teal","#5d8d98"],["Sunset","#c88161"],["Mist","#a2aab9"],["Black",""]];
 // Illustrations printed on the paper card. Only the wedding artwork exists so far.
 const ILLS = { party: { label: "Pink", src: "assets/new-event/illustration-party.png" }, wedding: { label: "Ink", src: "assets/new-event/illustration-wedding.png" }, none: { label: "No illustration" } };
-const WZ_STEPS = ["Card Design", "Event Details", "Access", "Review"];
-const WZ_VIEW = ["cover", "inside", "cover", "inside"];   // what the card shows on each step
+const WZ_STEPS = ["Card Design", "Inside the Card", "Settings & Publish"];
+const WZ_VIEW = ["cover", "inside", "cover"];   // what the card shows on each step
 const ico = d => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const WZ_ICONS = [ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'), ico('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/>'), ico('<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'), ico('<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>')];
+const WZ_ICONS = [ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'), ico('<path d="M2 6.5 12 3l10 3.5v11L12 21 2 17.5Z"/><path d="M12 3v18"/>'), ico('<path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/>')];
 WZ_ICONS.done = ico('<path d="M20 6 9 17l-5-5"/>');
 function vNew() {
   if (!S.user) return redirect("#/signin?next=new");
   const first = !S.events.some(isOwner);
-  if (!draft) draft = { step: 0, name: "", date: "", desc: "", time: "", venue: "", hosts: S.user.name || "", dress: "", cover: "wedding", bg: 0, illus: "party", access: "open", window: "1d", public: false, review: false };
+  if (!draft) draft = { step: 0, name: "", date: "", desc: "", time: "", venue: "", hosts: S.user.name || "", dress: "", cover: "wedding", bg: 0, illus: "party", access: "open", window: "1d", public: false, review: false, tpl: null, rec: null };
   return `<div class="nw" style="--th:${BGS[draft.bg][1] || "#3a3a3a"}"><div class="nw-shell">
     <header class="nw-top">
       <div class="nw-hd"><h1>Create New Event</h1><p>Design your card and set up your event in a few steps.</p></div>
@@ -1666,23 +1784,26 @@ function vNew() {
         </div></div>
       </div></div>
       <img class="nw-badge" src="assets/new-event/badge-3d.png" alt="" width="75" height="69">
+      <p class="nw-tip" id="nwTip">Click any part of the card to edit it · drag to turn</p>
       <div class="nw-zoom" role="group" aria-label="Zoom"><button type="button" data-zoom="out" aria-label="Zoom out" title="Zoom out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button><button type="button" data-zoom="in" aria-label="Zoom in" title="Zoom in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-zoom="reset" aria-label="Reset view" title="Reset view"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
       <div class="nw-turn" role="group" aria-label="Card view"><button type="button" class="nw-rot" data-rot="-45" aria-label="Turn left" title="Turn left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button><button type="button" data-view="cover" data-turn="0,0" aria-pressed="false">Cover</button><button type="button" data-view="inside" data-turn="180,0" aria-pressed="false">Inside</button><button type="button" data-view="back" data-turn="180,0" aria-pressed="false">Back</button><button type="button" class="nw-rot" data-rot="45" aria-label="Turn right" title="Turn right"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button></div>
     </div>
     <div class="nw-main">
-      <div class="nw-body" id="wz">${[wzDesign, wzDetails, wzAccess, wzReview][draft.step](first)}</div>
+      <div class="nw-body" id="wz">${[wzDesign, wzDetails, wzPublish][draft.step](first)}</div>
     </div></div></div></div>`;
 }
 // Keeps the paper card in sync with the form without re-rendering the page (so typing keeps focus).
 const fmtTime = t => { const [h, m] = t.split(":").map(Number); return `${(h % 12) || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 // The single description of the card that both faces are drawn from.
-function cardDesign() {
-  const d = draft, th = BGS[d.bg];
+function cardDesign(d = draft) {
+  const th = BGS[d.bg] || BGS[0];
   return { title: d.name || "", date: d.date ? fmtDate(d.date) : "",
     theme: { name: th[0], color: th[1] || "", swatch: th[1] ? `assets/new-event/sw-${d.bg}.jpg` : "" },
-    illus: (ILLS[d.illus] && ILLS[d.illus].src) || "",
+    illus: (ILLS[d.illus] && ILLS[d.illus].src) || "", hl: d === draft ? card3d.zone || "" : "",
+    rec: d.rec ? { kind: d.rec.kind, dur: d.rec.dur } : null,
     back: { note: d.desc || "", when: [d.date ? fmtDate(d.date) : "", d.time ? fmtTime(d.time) : ""].filter(Boolean).join(", "), where: (d.venue || "").trim(), hosts: (d.hosts || "").trim(), dress: (d.dress || "").trim() } };
 }
+const CARD_ASSETS = { paperSrc: "assets/new-event/paper.png", get logoSrc() { return logoImg("#141110").src; } };
 function updatePreview() {
   if (card3d.scene) card3d.scene.setDesign(cardDesign());
   const bar = $("#wzBar");
@@ -1701,82 +1822,92 @@ function updatePreview() {
   set("pvStamp", el => { el.innerHTML = BGS[d.bg][1] ? `<img src="assets/new-event/sw-${d.bg}.jpg" alt="">` : "<i></i>"; });
   set("pvBg", el => { el.style.opacity = BGS[d.bg][1] ? 1 : 0; if (BGS[d.bg][1]) el.src = `assets/new-event/bgfull-${d.bg}.jpg`; });
 }
+const NEXT_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+// What is still missing before the cover is done; the Next button says it out loud.
+const coverMissing = () => !draft.name.trim() ? "Add a name to continue" : !draft.date ? "Pick a date to continue" : "";
 const wzDesign = () => `
   <div class="nw-form">
-  <div class="nw-head"><h2>Card design</h2><p>This is the cover of your card. Pick a style, name your event and choose an illustration.</p></div>
+  <div class="nw-head"><h2>Card design</h2><p>This is the cover guests see first when they open your invite link. Start from a template or build your own.</p></div>
   <div class="nw-fields">
-    <div class="nw-field loose"><span class="nw-label" id="bgLbl">Event Theme<i aria-hidden="true">*</i></span>
+    <div class="nw-field loose"><span class="nw-label" id="tpLbl">Start from a template</span>
+      <div class="nw-tpls" role="list" aria-labelledby="tpLbl">${TEMPLATES.map((t, i) => `
+        <button type="button" class="nw-tpl ${draft.tpl === i ? "on" : ""}" data-tpl="${i}" aria-pressed="${draft.tpl === i}" role="listitem">
+          <span class="nw-tpl-bg" style="${BGS[t.bg][1] ? `background-image:url(assets/new-event/sw-${t.bg}.jpg)` : "background:#111"}"><span class="nw-tpl-card">${ILLS[t.illus].src ? `<img src="${ILLS[t.illus].src}" alt="">` : `<em>${esc(t.name.split(" ")[0])}</em>`}</span></span>
+          <b>${esc(t.label)}</b></button>`).join("")}</div></div>
+    <div class="nw-field"><label class="nw-label" for="wn">Event name<i aria-hidden="true">*</i></label>
+      <input class="nw-input" id="wn" maxlength="40" value="${esc(draft.name)}" placeholder="${esc(draft.tpl != null ? TEMPLATES[draft.tpl].name : "Ex: Nour turns 30")}" required aria-describedby="wnerr" autocomplete="off" data-zone="title"><div class="nw-err" id="wnerr"></div></div>
+    <div class="nw-field"><label class="nw-label" for="wd">Event date<i aria-hidden="true">*</i></label>
+      <div class="nw-date ${draft.date ? "" : "blank"}"><input class="nw-input" id="wd" type="date" value="${esc(draft.date)}" required aria-describedby="wderr" data-zone="date"><img src="assets/new-event/icon-calendar.png" alt="" width="20" height="20"></div><div class="nw-err" id="wderr"></div></div>
+    <div class="nw-field loose"><span class="nw-label" id="bgLbl">Card style</span>
       <div class="nw-styles" role="radiogroup" aria-labelledby="bgLbl">${BGS.map(([l, c], i) => `
-        <button type="button" class="nw-sw" data-bg="${i}" role="radio" aria-checked="${draft.bg === i}" aria-label="${l} theme" title="${l}" style="${c ? `background-image:url(assets/new-event/sw-${i}.jpg);--glow:${c}` : "--glow:rgba(255,255,255,.4)"}"></button>`).join("")}</div></div>
-    <div class="nw-field"><label class="nw-label" for="wn">Event Name<i aria-hidden="true">*</i></label>
-      <input class="nw-input" id="wn" maxlength="40" value="${esc(draft.name)}" placeholder="Mohamed Birthday" required aria-describedby="wnerr" autocomplete="off"><div class="nw-err" id="wnerr"></div></div>
-    <div class="nw-field"><label class="nw-label" for="wd">Event Date<i aria-hidden="true">*</i></label>
-      <div class="nw-date ${draft.date ? "" : "blank"}"><input class="nw-input" id="wd" type="date" value="${esc(draft.date)}" required aria-describedby="wderr"><img src="assets/new-event/icon-calendar.png" alt="" width="20" height="20"></div><div class="nw-err" id="wderr"></div></div>
+        <button type="button" class="nw-sw" data-bg="${i}" role="radio" aria-checked="${draft.bg === i}" aria-label="${l} style" title="${l}" data-zone="style" style="${c ? `background-image:url(assets/new-event/sw-${i}.jpg);--glow:${c}` : "--glow:rgba(255,255,255,.4)"}"></button>`).join("")}</div></div>
     <div class="nw-field loose"><span class="nw-label" id="ilLbl">Illustration</span>
       <div class="nw-ills" role="radiogroup" aria-labelledby="ilLbl">${Object.entries(ILLS).map(([k, il]) => `
-        <button type="button" class="nw-ill" data-illus="${k}" role="radio" aria-checked="${draft.illus === k}" aria-label="${il.label}" title="${il.label}">${il.src ? `<img src="${il.src}" alt="">` : `<span>None</span>`}</button>`).join("")}</div></div>
+        <button type="button" class="nw-ill" data-illus="${k}" role="radio" aria-checked="${draft.illus === k}" aria-label="${il.label}" title="${il.label}" data-zone="illus">${il.src ? `<img src="${il.src}" alt="">` : `<span>None</span>`}</button>`).join("")}</div></div>
   </div></div>
-  <div class="nw-actions"><a class="nw-btn ghost" href="#/dashboard">Cancel</a><button class="nw-btn primary" data-next>Next <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
+  <div class="nw-actions"><a class="nw-btn ghost" href="#/dashboard">Cancel</a><button class="nw-btn primary" data-next>${coverMissing() || "Next"} ${NEXT_ICON}</button></div>`;
 const wzDetails = () => `
   <div class="nw-form">
-  <div class="nw-head"><h2>Event details</h2><p>These go inside the card. Only fill in what your guests need to know.</p></div>
+  <div class="nw-head"><h2>Inside the card <span class="nw-opt">Optional</span></h2><p>Guests see this when they open the card. Add only what helps them find you and get ready.</p></div>
   <div class="nw-fields">
-    <div class="nw-field loose"><label class="nw-label" for="wde">Description</label>
-      <textarea class="nw-input" id="wde" maxlength="240" placeholder="Write a short note for your guests…" aria-describedby="wdecount" data-back>${esc(draft.desc)}</textarea>
+    ${recorderHtml()}
+    <div class="nw-field loose"><label class="nw-label" for="wde">A note for your guests</label>
+      <textarea class="nw-input" id="wde" maxlength="240" placeholder="Ex: We can't wait to celebrate with you. Dinner first, then dancing!" aria-describedby="wdecount" data-back data-zone="note">${esc(draft.desc)}</textarea>
       <div class="nw-count" id="wdecount">${draft.desc.length}/240</div></div>
     <div class="nw-row">
       <div class="nw-field"><label class="nw-label" for="wt">Start time</label>
-        <input class="nw-input" id="wt" type="time" value="${esc(draft.time)}" data-back></div>
+        <input class="nw-input" id="wt" type="time" value="${esc(draft.time)}" data-back data-zone="when"></div>
       <div class="nw-field"><label class="nw-label" for="wv">Venue</label>
-        <input class="nw-input" id="wv" maxlength="60" value="${esc(draft.venue)}" placeholder="Ex: The Garden, Zamalek" autocomplete="off" data-back></div>
+        <input class="nw-input" id="wv" maxlength="60" value="${esc(draft.venue)}" placeholder="Ex: The Garden, Zamalek" autocomplete="off" data-back data-zone="where"></div>
     </div>
     <div class="nw-row">
       <div class="nw-field"><label class="nw-label" for="wh">Hosted by</label>
-        <input class="nw-input" id="wh" maxlength="50" value="${esc(draft.hosts)}" placeholder="Ex: Mohamed & Salma" autocomplete="off" data-back></div>
+        <input class="nw-input" id="wh" maxlength="50" value="${esc(draft.hosts)}" placeholder="Ex: Mohamed & Salma" autocomplete="off" data-back data-zone="hosts"></div>
       <div class="nw-field"><label class="nw-label" for="wdr">Dress code</label>
-        <input class="nw-input" id="wdr" maxlength="40" value="${esc(draft.dress)}" placeholder="Ex: Smart casual" list="dressList" autocomplete="off" data-back>
+        <input class="nw-input" id="wdr" maxlength="40" value="${esc(draft.dress)}" placeholder="Ex: Smart casual" list="dressList" autocomplete="off" data-back data-zone="dress">
         <datalist id="dressList"><option>Smart casual</option><option>Formal</option><option>Black tie</option><option>All white</option><option>Come as you are</option></datalist></div>
     </div>
   </div></div>
-  <div class="nw-actions"><button class="nw-btn ghost" data-prev>Back</button><button class="nw-btn primary" data-next>Next <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
-const wzAccess = () => `
+  <div class="nw-actions"><button class="nw-btn ghost" data-prev>Back</button><span class="nw-act-r"><button class="nw-btn text" data-skip>Skip for now</button><button class="nw-btn primary" data-next>Next ${NEXT_ICON}</button></span></div>`;
+const phone = kind => `<span class="nw-phone" aria-hidden="true"><span class="scr">${kind === "open"
+  ? `<i class="ph-card"></i><i class="ph-line"></i><i class="ph-line s"></i><i class="ph-btn">Join</i>`
+  : `<i class="ph-card"></i><i class="ph-wait">⌛</i><i class="ph-line"></i><i class="ph-line s"></i>`}</span></span>`;
+const wzPublish = () => {
+  const inside = [draft.desc, draft.time, draft.venue, draft.hosts, draft.dress].filter(x => x && String(x).trim()).length;
+  return `
   <div class="nw-form">
-  <div class="nw-head"><h2>Who can join?</h2><p>Choose how guests get in and how long they can add photos.</p></div>
+  <div class="nw-head"><h2>Settings & publish</h2><p>Decide how guests get in, then create your event. You can change any of this later from the event's Settings.</p></div>
   <div class="nw-fields">
-    <div class="nw-field loose"><span class="nw-label">Access</span><div class="nw-choices">
-      <button type="button" class="nw-choice wide ${draft.access === "open" ? "on" : ""}" data-access="open" aria-pressed="${draft.access === "open"}"><b>Anyone with the link</b><span>Guests enter a name and email and join right away.</span></button>
-      <button type="button" class="nw-choice wide ${draft.access === "approval" ? "on" : ""}" data-access="approval" aria-pressed="${draft.access === "approval"}"><b>Guests you approve</b><span>Guests send a request. They can't see or add photos until you approve them.</span></button>
+    <div class="nw-field loose"><span class="nw-label">How do guests get in?</span><div class="nw-outs">
+      <button type="button" class="nw-out ${draft.access === "open" ? "on" : ""}" data-access="open" aria-pressed="${draft.access === "open"}">${phone("open")}<span><b>Guests join right away</b><small>Anyone with your link types their name and starts adding photos.</small></span></button>
+      <button type="button" class="nw-out ${draft.access === "approval" ? "on" : ""}" data-access="approval" aria-pressed="${draft.access === "approval"}">${phone("wait")}<span><b>You approve each guest</b><small>Guests ask to join. They can't see or add photos until you say yes.</small></span></button>
     </div></div>
-    <div class="nw-field loose"><span class="nw-label">Upload window</span><p class="nw-head" style="margin:0"><span style="font-size:13px;color:var(--nw-muted)">How long guests can add photos, starting when you create the event.</span></p><div class="nw-choices">
-      ${Object.entries(WINDOWS).map(([k, [l]]) => `<button type="button" class="nw-choice ${draft.window === k ? "on" : ""}" data-window="${k}" aria-pressed="${draft.window === k}"><b>${l}</b></button>`).join("")}
-    </div></div>
-    <div class="nw-toggle"><div><b style="font-size:14px">Review photos first</b><p>Guest photos wait for your approval before they appear in the album.</p></div>
-      <button type="button" class="switch" role="switch" aria-checked="${!!draft.review}" id="wrev" aria-label="Review photos first"></button></div>
-    <div class="nw-toggle"><div><b style="font-size:14px">Show in Explore</b><p>Anyone on KLIK can view this album. Guests are told before they publish.</p></div>
+    <div class="nw-field loose"><span class="nw-label">How long can guests add photos?</span><div class="nw-chips">
+      ${Object.entries(WINDOWS).map(([k, [l]]) => `<button type="button" class="nw-chip ${draft.window === k ? "on" : ""}" data-window="${k}" aria-pressed="${draft.window === k}">${l}</button>`).join("")}
+    </div><p class="nw-hint">Counted from the moment you create the event.</p></div>
+    <div class="nw-toggle"><div><b style="font-size:14px">Check photos before they appear</b><p>Guest photos wait for your OK before other guests see them.</p></div>
+      <button type="button" class="switch" role="switch" aria-checked="${!!draft.review}" id="wrev" aria-label="Check photos before they appear"></button></div>
+    <div class="nw-toggle"><div><b style="font-size:14px">Show in Explore</b><p>Anyone on KLIK can view the album. Guests are told before they publish.</p></div>
       <button type="button" class="switch" role="switch" aria-checked="${draft.public}" id="wpub" aria-label="Show in Explore"></button></div>
-  </div></div>
-  <div class="nw-actions"><button class="nw-btn ghost" data-prev>Back</button><button class="nw-btn primary" data-next>Next <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>`;
-const wzReview = first => `
-  <div class="nw-form">
-  <div class="nw-head"><h2>Review your event</h2><p>The card is what guests will see. You can change any of this later in Settings.</p></div>
-  <div class="nw-fields">
-    <div class="nw-summary">
-      ${[["Design", `${esc(draft.name)}, ${BGS[draft.bg][0]} theme, ${ILLS[draft.illus].label.toLowerCase()} illustration`, 0],
-         ["Date", fmtDate(draft.date), 0],
-         ["Description", draft.desc ? esc(draft.desc) : "None", 1],
-         ["Time and place", [draft.time ? fmtTime(draft.time) : "", esc(draft.venue)].filter(Boolean).join(", ") || "Not set", 1],
-         ["Hosted by", esc(draft.hosts) || "Not set", 1],
-         ["Dress code", esc(draft.dress) || "Not set", 1],
-         ["Who can join", draft.access === "open" ? "Anyone with the link" : "Guests you approve", 2],
-         ["Upload window", WINDOWS[draft.window][0], 2],
-         ["Photo review", draft.review ? "You approve each guest photo" : "Photos appear right away", 2],
-         ["Visibility", draft.public ? "Shown in Explore" : "Private, link only", 2],
-         ["Plan", "Free, up to 20 photos", -1]].map(([k, v, st]) => `<div><span>${k}</span><em>${v}</em>${st >= 0 ? `<button type="button" class="nw-edit" data-goto="${st}" aria-label="Edit ${k.toLowerCase()}">Edit</button>` : "<i></i>"}</div>`).join("")}
+    <div class="nw-recap">
+      <div><span>Cover</span><em>${esc(draft.name)} · ${fmtDate(draft.date)}</em><button type="button" class="nw-edit" data-goto="0">Edit</button></div>
+      <div><span>Inside</span><em>${inside ? `${inside} detail${inside > 1 ? "s" : ""} added` : "Nothing yet"}${draft.rec ? ` · ${draft.rec.kind === "video" ? "video" : "voice"} message` : ""}</em><button type="button" class="nw-edit" data-goto="1">Edit</button></div>
+      <div><span>Plan</span><em>Free, up to 20 photos</em><i></i></div>
     </div>
+    <button type="button" class="nw-guest" id="asGuestPv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><span><b>See it as a guest</b><small>Preview the invite page your guests will open.</small></span></button>
   </div></div>
   <div class="nw-actions"><button class="nw-btn ghost" data-prev>Back</button><button class="nw-btn primary" data-create>Create event</button></div>`;
+};
+const TEMPLATES = [
+  { label: "Garden wedding", name: "Salma & Omar", bg: 5, illus: "wedding" },
+  { label: "Birthday", name: "Nour turns 30", bg: 1, illus: "party" },
+  { label: "Night out", name: "Friday night", bg: 9, illus: "wedding" },
+  { label: "Graduation", name: "Class of 2026", bg: 6, illus: "party" },
+  { label: "Trip", name: "Dahab weekend", bg: 3, illus: "none" },
+  { label: "Family day", name: "Sunday at grandma's", bg: 4, illus: "party" },
+];
 // 3D card: drag to rotate (with a little momentum), or jump to Front / Side / Back.
-const card3d = { x: 4, y: -14, vx: 0, vy: 0, raf: 0 };
+const card3d = { x: 4, y: -14, vx: 0, vy: 0, raf: 0, zone: null, hl(z) { if (this.zone === z) return; this.zone = z; if (this.scene) this.scene.setDesign(cardDesign()); } };
 function bindCard() {
   const st = $("#pvStage"), card = $("#pvCard"); if (!st) return;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1817,7 +1948,30 @@ function bindCard() {
   $$("[data-turn]").forEach(b => b.onclick = () => { if (card3d.scene) return card3d.scene.view(b.dataset.view); const [y, x] = b.dataset.turn.split(",").map(Number); card3d.turn(y, x); });
   $$("[data-rot]").forEach(b => b.onclick = () => { const d = +b.dataset.rot; if (card3d.scene) card3d.scene.turnBy(d, 0); else card3d.turn(card3d.y + d, card3d.x); });
   $$("[data-zoom]").forEach(b => b.onclick = () => { const s3 = card3d.scene; if (!s3) return; b.dataset.zoom === "in" ? s3.zoomBy(1.2) : b.dataset.zoom === "out" ? s3.zoomBy(1 / 1.2) : s3.reset(); });
+  st.addEventListener("pointerdown", () => st.classList.add("used"), { once: true });
   upgradeCard(st);
+}
+/* click a part of the card to edit it: the title edits in place, everything else jumps to its field */
+const ZONE_FIELD = { date: [0, "#wd"], illus: [0, "[data-illus][aria-checked=true]"], style: [0, "[data-bg][aria-checked=true]"], note: [1, "#wde"], when: [1, "#wt"], where: [1, "#wv"], hosts: [1, "#wh"], dress: [1, "#wdr"], rec: [1, "#recPlay,[data-rec]"] };
+function cardPick({ zone, rect }) {
+  if (zone === "title") return inlineTitle(rect);
+  const f = ZONE_FIELD[zone]; if (!f) return;
+  const focus = () => { const el = $(f[1]); if (el) { el.focus(); el.scrollIntoView({ block: "center", behavior: "smooth" }); if (el.id === "wd" && el.showPicker) try { el.showPicker(); } catch {} } };
+  if (draft.step === f[0]) return focus();
+  const tab = $(`.nw-st[data-goto="${f[0]}"]`); if (tab) tab.click();
+  setTimeout(() => { if (draft.step === f[0]) focus(); }, 60);
+}
+function inlineTitle(rect) {
+  const st = $("#pvStage"); if (!st || $(".nw-inline", st)) return;
+  const inp = document.createElement("input"); inp.className = "nw-inline"; inp.maxLength = 40; inp.value = draft.name; inp.placeholder = "Your event name"; inp.setAttribute("aria-label", "Event name");
+  const w = Math.min(st.clientWidth - 24, Math.max(rect.width + 60, 260));
+  Object.assign(inp.style, { left: Math.max(12, rect.left + rect.width / 2 - w / 2) + "px", top: Math.max(8, rect.top + rect.height / 2 - 26) + "px", width: w + "px" });
+  st.appendChild(inp); inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); card3d.hl("title");
+  ["pointerdown", "keydown", "wheel", "dblclick"].forEach(t => inp.addEventListener(t, e => e.stopPropagation()));
+  inp.addEventListener("input", () => { draft.name = inp.value; const wn = $("#wn"); if (wn) { wn.value = inp.value; wn.dispatchEvent(new Event("input")); } else updatePreview(); });
+  let closed = false; const done = () => { if (closed) return; closed = true; inp.remove(); card3d.hl(null); };
+  inp.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); done(); } });
+  inp.addEventListener("blur", done);
 }
 // Swap the CSS card for the WebGL one once three.js, fonts and images are ready. The CSS card stays as the loading state and the fallback.
 const fontsReady = () => Promise.race([Promise.all([`80px "La Machine Company"`, `500 50px Caveat`, `400 18px "Fragment Mono"`, `600 28px Switzer`, `500 21px Switzer`].map(f => document.fonts.load(f).catch(() => {}))), new Promise(r => setTimeout(r, 2500))]);
@@ -1828,7 +1982,7 @@ async function upgradeCard(st) {
     const mod = await import("./assets/js/card3d.js");
     if (!st.isConnected || !mod.webglAvailable()) return;
     const prevState = card3d.state;
-    const scene = await mod.createCardScene(st, { design: cardDesign(), fontsReady: fontsReady(), paperSrc: "assets/new-event/paper.png", logoSrc: logoImg("#141110").src, onView: setView, enter: !card3d.entered, initial: prevState });
+    const scene = await mod.createCardScene(st, { design: cardDesign(), fontsReady: fontsReady(), paperSrc: CARD_ASSETS.paperSrc, logoSrc: CARD_ASSETS.logoSrc, onView: setView, onPick: cardPick, enter: !card3d.entered, initial: prevState });
     if (!st.isConnected) { scene.dispose(); return; }
     card3d.scene = scene; card3d.entered = true; st.classList.add("gl");
     st.onpointerdown = st.onpointermove = st.onpointerup = st.onpointercancel = st.ondblclick = null;
@@ -1847,6 +2001,26 @@ function bindNew() {
   [["wt", "time"], ["wv", "venue"], ["wh", "hosts"], ["wdr", "dress"]].forEach(([id, k]) => { const el = $("#" + id); if (el) el.addEventListener("input", () => { draft[k] = el.value; updatePreview(); }); });
   $$("[data-back]", wz).forEach(el => el.addEventListener("focus", () => card3d.turn && card3d.turn(180, 0)));
   [wn, wd].forEach(el => el && el.addEventListener("input", () => { el.removeAttribute("aria-invalid"); $(`#${el.id}err`).textContent = ""; }));
+  const nextLbl = () => { const b = $("[data-next]", wz); if (!b || draft.step !== 0) return; if (wn) draft.name = wn.value; if (wd) draft.date = wd.value; b.innerHTML = `${coverMissing() || "Next"} ${NEXT_ICON}`; };
+  [[wn, "Give your event a name."], [wd, "Pick the date of your event."]].forEach(([el, msg]) => el && el.addEventListener("blur", () => { if (!el.value) { el.setAttribute("aria-invalid", "true"); $(`#${el.id}err`).textContent = msg; } }));
+  [wn, wd].forEach(el => el && el.addEventListener("input", nextLbl));
+  // the card lights up the part a field controls
+  $$("[data-zone]", wz).forEach(el => {
+    const on = () => card3d.hl(el.dataset.zone), off = () => card3d.hl(null);
+    el.addEventListener("focus", on); el.addEventListener("blur", off);
+    el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", () => { if (document.activeElement !== el) off(); });
+  });
+  $$("[data-tpl]", wz).forEach(b => b.onclick = () => {
+    const t = TEMPLATES[+b.dataset.tpl]; draft.tpl = +b.dataset.tpl; draft.bg = t.bg; draft.illus = t.illus;
+    $$("[data-tpl]", wz).forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    $$("[data-bg]", wz).forEach(x => x.setAttribute("aria-checked", +x.dataset.bg === t.bg));
+    $$("[data-illus]", wz).forEach(x => x.setAttribute("aria-checked", x.dataset.illus === t.illus));
+    if (wn) { wn.placeholder = t.name; if (!wn.value) wn.focus(); }
+    updatePreview();
+  });
+  const sk = $("[data-skip]", wz); if (sk) sk.onclick = () => { keep(); draft.step++; rerender(); };
+  const rb = $("#rec", wz); if (rb) mountRecorder(rb, draft, () => updatePreview());
+  const gp = $("#asGuestPv", wz); if (gp) gp.onclick = () => guestPreview();
   if (wn) { wn.addEventListener("input", () => { draft.name = wn.value; updatePreview(); }); wn.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("[data-next]").click(); } }); }
   if (wd) { wd.addEventListener("input", () => { draft.date = wd.value; $(".nw-date").classList.toggle("blank", !draft.date); updatePreview(); }); wd.addEventListener("focus", () => card3d.turn && card3d.turn(0, 0)); }
   if (wde) { wde.addEventListener("input", () => { draft.desc = wde.value; $("#wdecount").textContent = `${wde.value.length}/240`; updatePreview(); }); wde.addEventListener("focus", () => card3d.turn && card3d.turn(180, 0)); }
@@ -1864,7 +2038,6 @@ function bindNew() {
       const firstBad = errs.find(e => e[1]); if (firstBad) return $("#" + firstBad[0]).focus();
     }
     draft.step++; rerender();
-    if (card3d.turn) card3d.turn(draft.step === 1 ? 180 : 0, 0);
   };
   $$("[data-goto]").forEach(b => b.onclick = () => {
     const to = +b.dataset.goto; if (to === draft.step) return;
@@ -1878,10 +2051,163 @@ function bindNew() {
   });
   const pr = $("[data-prev]", wz); if (pr) pr.onclick = () => { keep(); draft.step--; rerender(); };
   const c = $("[data-create]", wz); if (c) c.onclick = () => {
-    const ev = { id: uid(), ownerEmail: S.user.email, ownerName: S.user.name, name: draft.name, date: draft.date, desc: draft.desc, time: draft.time, venue: draft.venue, hosts: draft.hosts, dress: draft.dress, cover: draft.cover, bg: draft.bg, illus: draft.illus,
+    const ev = { id: uid(), ownerEmail: S.user.email, ownerName: S.user.name, name: draft.name, date: draft.date, desc: draft.desc, time: draft.time, venue: draft.venue, hosts: draft.hosts, dress: draft.dress, cover: draft.cover, bg: draft.bg, illus: draft.illus, rec: draft.rec || null,
       access: draft.access, window: draft.window, public: draft.public, review: !!draft.review, createdAt: Date.now(), limit: 20, guests: [], photos: [], notes: [], paper: "t-paper" };
-    S.events.push(ev); save(); draft = null; toast("Event created"); location.hash = `#/event/${ev.id}/share`;
+    S.events.push(ev); save(); draft = null; card3d.entered = false; card3d.state = null; location.hash = `#/created/${ev.id}`;
   };
+}
+
+
+/* =========================================================
+   HOST MESSAGE: a short voice note or video guests play from the invite
+   ========================================================= */
+const REC_MAX = 60;
+const PLAY_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>`;
+const PAUSE_ICON = `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>`;
+const MIC_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>`;
+const CAM_ICON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`;
+const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const recMime = kind => (kind === "video" ? ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"] : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"]).find(m => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || "";
+const blobToData = b => new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = rej; f.readAsDataURL(b); });
+const recorderHtml = (holder = draft) => `<div class="nw-rec" id="rec">${recInner(holder)}</div>`;
+function recInner(h) {
+  if (h.rec) return `<div class="rec-row">
+      ${h.rec.kind === "video" ? `<div class="rec-thumb"><video id="recVid" playsinline preload="metadata"></video></div>` : `<canvas class="rec-wave" id="recWave" width="480" height="64" aria-hidden="true"></canvas>`}
+      <div class="rec-meta"><b>${h.rec.kind === "video" ? "Video message" : "Voice message"} · ${fmtDur(h.rec.dur)}</b><small>Guests can play this when they open your invite.</small></div></div>
+      <div class="rec-acts"><button type="button" class="rec-btn primary" id="recPlay" data-zone="rec">${PLAY_ICON} Play</button><button type="button" class="rec-btn" data-rec="${h.rec.kind}">Record again</button><button type="button" class="rec-btn danger" id="recDel">Delete</button></div>`;
+  return `<div class="rec-row"><span class="rec-ic" aria-hidden="true">${MIC_ICON}</span><div class="rec-meta"><b>Leave a message for your guests</b><small>Record a voice note or a short video, up to 60 seconds. Guests can play it when they open your invite.</small></div></div>
+    <div class="rec-acts"><button type="button" class="rec-btn primary" data-rec="audio">${MIC_ICON} Record voice</button><button type="button" class="rec-btn" data-rec="video">${CAM_ICON} Record video</button></div>`;
+}
+function drawBars(c, vals, color) {
+  const g = c.getContext("2d"), bw = c.width / 60; g.clearRect(0, 0, c.width, c.height); g.fillStyle = color;
+  vals.forEach((v, i) => { const h = Math.max(4, v * c.height * .92); g.beginPath(); g.roundRect ? g.roundRect(i * bw + 1.5, (c.height - h) / 2, bw - 3, h, 2) : g.rect(i * bw + 1.5, (c.height - h) / 2, bw - 3, h); g.fill(); });
+}
+async function waveFromData(src, c) {
+  if (!c) return;
+  try {
+    const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 44100, 44100);
+    const buf = await ac.decodeAudioData(await (await fetch(src)).arrayBuffer()), d = buf.getChannelData(0), step = Math.max(1, Math.floor(d.length / 60)), vals = [];
+    for (let i = 0; i < 60; i++) { let m = 0; for (let j = 0; j < step; j += 16) m = Math.max(m, Math.abs(d[i * step + j] || 0)); vals.push(m); }
+    const mx = Math.max(...vals, .01); drawBars(c, vals.map(v => v / mx), "#f5f1ea");
+  } catch { drawBars(c, Array.from({ length: 60 }, (_, i) => .25 + .55 * Math.abs(Math.sin(i * .55) * Math.cos(i * .21))), "#f5f1ea"); }
+}
+function mountRecorder(box, holder, onChange) {
+  let rec = null, stream = null, chunks = [], t0 = 0, timer = 0, actx = null, raf = 0, player = null;
+  const stopAll = () => { clearInterval(timer); cancelAnimationFrame(raf); stream && stream.getTracks().forEach(t => t.stop()); stream = null; if (actx) actx.close().catch(() => {}); actx = null; };
+  const paint = () => { box.innerHTML = recInner(holder); bind(); };
+  const fail = msg => { stopAll(); box.innerHTML = `<div class="rec-row" role="alert"><span class="rec-ic warn" aria-hidden="true">!</span><div class="rec-meta"><b>Couldn't record</b><small>${msg}</small></div></div><div class="rec-acts"><button type="button" class="rec-btn" id="recBack">OK</button></div>`; $("#recBack", box).onclick = paint; };
+  async function start(kind) {
+    if (player) player.pause();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return fail("This browser can't record. Try Chrome, Edge or Safari.");
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: kind === "video" ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } : false }); }
+    catch { return fail(kind === "video" ? "Allow camera and microphone access in your browser, then try again." : "Allow microphone access in your browser, then try again."); }
+    const mime = recMime(kind); chunks = [];
+    try { rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000, videoBitsPerSecond: 800000 } : {}); } catch { return fail("This browser can't record in a supported format."); }
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = async () => {
+      const dur = Math.min(REC_MAX, (performance.now() - t0) / 1000); stopAll();
+      if (rec.cancelled) return paint();
+      if (dur < 1) return fail("That was too short. Record at least one second.");
+      const blob = new Blob(chunks, { type: rec.mimeType || mime || (kind === "video" ? "video/webm" : "audio/webm") });
+      box.innerHTML = `<div class="rec-row"><span class="rec-ic" aria-hidden="true">${MIC_ICON}</span><div class="rec-meta"><b>Saving your message…</b></div></div>`;
+      try { const key = "rec_" + uid(); await putImg(key, await blobToData(blob)); if (holder.rec) delImg(holder.rec.key); holder.rec = { key, kind, dur: Math.max(1, Math.round(dur)), mime: blob.type }; onChange && onChange(); paint(); }
+      catch { fail("There isn't enough browser storage to keep this message. Try a shorter one."); }
+    };
+    box.innerHTML = `<div class="rec-row live">${kind === "video" ? `<div class="rec-thumb live"><video id="recCam" playsinline muted autoplay></video></div>` : `<canvas class="rec-wave" id="recLive" width="480" height="64" aria-hidden="true"></canvas>`}
+      <div class="rec-meta"><b><i class="rec-dot" aria-hidden="true"></i> Recording <span id="recT" role="timer">0:00</span> / 1:00</b><small>Talk to your guests like you're handing them the card.</small></div></div>
+      <div class="rec-acts"><button type="button" class="rec-btn primary" id="recStop"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/></svg> Stop</button><button type="button" class="rec-btn" id="recCancel">Cancel</button></div>`;
+    if (kind === "video") { const v = $("#recCam", box); v.srcObject = stream; v.play().catch(() => {}); }
+    else {
+      try {
+        actx = new (window.AudioContext || window.webkitAudioContext)(); const an = actx.createAnalyser(); an.fftSize = 512; actx.createMediaStreamSource(stream).connect(an);
+        const data = new Uint8Array(an.fftSize), c = $("#recLive", box), hist = Array(60).fill(0);
+        const draw = () => { an.getByteTimeDomainData(data); let pk = 0; for (const v of data) pk = Math.max(pk, Math.abs(v - 128)); hist.push(Math.min(1, pk / 70)); hist.shift(); drawBars(c, hist, "#f5f1ea"); raf = requestAnimationFrame(draw); }; draw();
+      } catch {}
+    }
+    t0 = performance.now(); rec.start(250);
+    timer = setInterval(() => { const sec = (performance.now() - t0) / 1000, el = $("#recT", box); if (el) el.textContent = fmtDur(sec); if (sec >= REC_MAX && rec.state === "recording") rec.stop(); }, 200);
+    $("#recStop", box).onclick = () => rec.state === "recording" && rec.stop();
+    $("#recCancel", box).onclick = () => { rec.cancelled = true; if (rec.state === "recording") rec.stop(); else paint(); };
+  }
+  function bind() {
+    $$("[data-rec]", box).forEach(b => b.onclick = () => start(b.dataset.rec));
+    const del = $("#recDel", box); if (del) del.onclick = () => { if (player) player.pause(); delImg(holder.rec.key); holder.rec = null; player = null; onChange && onChange(); paint(); };
+    const play = $("#recPlay", box);
+    if (play && holder.rec) {
+      getImg(holder.rec.key).then(src => {
+        if (!src) return;
+        if (holder.rec.kind === "video") { player = $("#recVid", box); player.src = src; } else { player = new Audio(src); waveFromData(src, $("#recWave", box)); }
+        player.onended = () => { play.innerHTML = `${PLAY_ICON} Play`; };
+      });
+      play.onclick = () => { if (!player) return; if (player.paused) { player.play(); play.innerHTML = `${PAUSE_ICON} Pause`; } else { player.pause(); play.innerHTML = `${PLAY_ICON} Play`; } };
+    }
+  }
+  bind();
+  box.cleanup = () => { if (rec && rec.state === "recording") { rec.cancelled = true; rec.stop(); } stopAll(); if (player) player.pause(); };
+}
+/* guest-facing player */
+function recPlayer(ev, who) {
+  if (!ev.rec) return "";
+  return `<div class="recp" data-rec="${ev.rec.key}" data-kind="${ev.rec.kind}" data-dur="${ev.rec.dur}">${ev.rec.kind === "video" ? `<video class="recp-vid" playsinline preload="none"></video>` : ""}
+    <div class="recp-row"><button type="button" class="recp-btn" aria-label="Play the message from ${esc(who)}">${PLAY_ICON}</button>
+    <div class="recp-body"><b>${ev.rec.kind === "video" ? "A video" : "A voice note"} from ${esc(who)}</b><div class="recp-bar"><i></i></div></div><span class="recp-t">${fmtDur(ev.rec.dur)}</span></div></div>`;
+}
+function bindRecPlayers(root = document) {
+  $$(".recp", root).forEach(box => {
+    if (box.bound) return; box.bound = true;
+    let m = null; const btn = $(".recp-btn", box), bar = $(".recp-bar i", box), t = $(".recp-t", box), total = +box.dataset.dur || 1;
+    btn.onclick = async () => {
+      if (!m) {
+        const src = await getImg(box.dataset.rec); if (!src) return toast("This message isn't saved on this device.");
+        m = box.dataset.kind === "video" ? $(".recp-vid", box) : new Audio(); m.src = src;
+        m.ontimeupdate = () => { const d = isFinite(m.duration) && m.duration ? m.duration : total; bar.style.width = Math.min(100, m.currentTime / d * 100) + "%"; t.textContent = fmtDur(m.currentTime); };
+        m.onended = () => { btn.innerHTML = PLAY_ICON; box.classList.remove("playing"); bar.style.width = "0"; t.textContent = fmtDur(total); };
+      }
+      if (m.paused) { m.play(); btn.innerHTML = PAUSE_ICON; box.classList.add("playing"); } else { m.pause(); btn.innerHTML = PLAY_ICON; box.classList.remove("playing"); }
+    };
+  });
+}
+
+/* =========================================================
+   INVITE CARD: the folded card guests open (2D canvases + CSS fold, no three.js)
+   ========================================================= */
+const inviteCardHtml = () => `<div class="inv" id="inv"><div class="inv-book">
+    <div class="inv-page"><canvas data-face="inR" aria-hidden="true"></canvas></div>
+    <div class="inv-leaf"><div class="inv-f"><canvas data-face="cover" aria-hidden="true"></canvas></div><div class="inv-b"><canvas data-face="inL" aria-hidden="true"></canvas></div></div>
+  </div><button type="button" class="inv-open" id="invOpen" aria-pressed="false">Open the card</button></div>`;
+async function mountInvite(root, design) {
+  if (!root) return;
+  try {
+    const mod = await import("./assets/js/card-paint.js"); await fontsReady();
+    const cv = await mod.paintCard(design, CARD_ASSETS);
+    $$("canvas[data-face]", root).forEach(c => { const src = cv[c.dataset.face]; c.width = src.width; c.height = src.height; c.getContext("2d").drawImage(src, 0, 0); });
+    root.classList.add("ready");
+    const btn = $("#invOpen", root), toggle = () => { const o = root.classList.toggle("open"); btn.textContent = o ? "Close the card" : "Open the card"; btn.setAttribute("aria-pressed", o); };
+    btn.onclick = toggle; $(".inv-book", root).onclick = toggle;
+  } catch (e) { console.warn(e); }
+}
+function inviteBody(ev, preview) {
+  const when = [fmtDate(ev.date), ev.time ? fmtTime(ev.time) : "", ev.venue].filter(Boolean).join(" · ");
+  return `<div class="join2">
+    <div class="join2-card">${ev.bg != null ? inviteCardHtml() : `<div style="width:160px;margin:0 auto">${stampCover(ev.cover)}</div>`}</div>
+    <div class="join2-side">
+      <p class="small muted">${esc(ev.ownerName)} invited you to</p><h1 class="join2-h">${esc(ev.name)}</h1><p class="small muted" style="margin-bottom:18px">${esc(when)}</p>
+      ${recPlayer(ev, ev.ownerName)}
+      ${ev.desc ? `<p class="hand" style="font-size:24px;line-height:1.2;margin:18px 0">${esc(ev.desc)}</p>` : ""}
+      ${!preview && !uploadsOpen(ev) ? `<p class="pill closed" style="margin-bottom:16px">Uploads are closed, but you can still view the album.</p>` : ""}
+      <form id="jf" novalidate ${preview ? 'inert aria-disabled="true"' : ""}>
+        <div class="field"><label for="jn">Your name</label><input class="input" id="jn" autocomplete="name" placeholder="How the host will see you"></div>
+        <div class="field"><label for="je">Email</label><input class="input" id="je" type="email" autocomplete="email" placeholder="name@example.com"><span class="help">Use the same email next time to come back to the album.</span><div class="err" id="jerr"></div></div>
+        <button class="btn primary lg" style="width:100%">${ev.access === "open" ? "Join the event" : "Ask to join"}</button>
+      </form>
+      <p class="tiny" style="margin-top:14px">${ev.access === "open" ? "You'll be able to add photos right away." : "The host approves each guest before they can see or add photos."} No account needed.</p>
+    </div></div>`;
+}
+function guestPreview() {
+  const ev = { ...draft, ownerName: S.user.name, cover: draft.cover };
+  modal(`<div class="pv-guest"><div class="pv-top"><span class="pill plain">Preview</span><p class="small muted">This is what guests see when they open your link.</p><button class="btn ghost sm" data-x>Close</button></div>${inviteBody(ev, true)}</div>`, (el, close) => {
+    $("[data-x]", el).onclick = close; mountInvite($("#inv", el), cardDesign(draft)); bindRecPlayers(el);
+  });
 }
 
 /* =========================================================
@@ -1913,6 +2239,7 @@ function evHeader(ev, host) {
       ${host ? `<span class="pill plain">${n} of ${ev.limit} photos</span>` : `<span class="pill plain">Hosted by ${esc(ev.ownerName)}</span>`}
       ${ev.public ? `<span class="pill plain">Public</span>` : ""}</div>
       ${ev.desc ? `<p class="small muted" style="margin-top:10px;max-width:60ch">${esc(ev.desc)}</p>` : ""}
+      ${ev.rec ? `<div style="margin-top:14px;max-width:420px">${recPlayer(ev, host ? "you" : ev.ownerName)}</div>` : ""}
     </div>
     <div class="ev-actions">
       ${host ? `<a class="btn ghost" href="#/event/${ev.id}/share">Invite guests</a>` : ""}
@@ -2142,6 +2469,33 @@ function bindShare(ev) {
   $("#asGuest").onclick = e => { e.preventDefault(); sessionStorage.setItem("klik.asGuest", ev.id); location.hash = `#/join/${ev.id}`; };
 }
 
+
+/* ---------- created: the card is sent ---------- */
+function vCreated(id) {
+  const ev = getEv(id); if (!ev || !isOwner(ev)) return vNotFound();
+  const url = joinUrl(ev);
+  return `<div class="wrap page"><div class="done">
+    <div class="done-card"><div class="done-fly"><canvas id="doneCover" width="1000" height="1400" aria-hidden="true"></canvas><span class="done-pm" aria-hidden="true">${postmark("SENT · KLIK · " + fmtDate(ev.date).toUpperCase())}</span></div></div>
+    <div class="done-side">
+      <p class="eyebrow">Event created</p>
+      <h1 class="h-l">Your event is ready</h1>
+      <p class="lead" style="margin:12px 0 26px">Send this link to your guests. They open your card${ev.rec ? ", play your message" : ""} and start adding photos from their phones.</p>
+      <div class="field"><label for="dLink">Invite link</label><div class="copy-row"><input class="input" id="dLink" readonly value="${esc(url)}"><button class="btn primary" id="dCopy">Copy link</button></div></div>
+      <div class="done-row">
+        <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`You're invited to "${ev.name}". Open the card and add your photos: ${url}`)}">Share on WhatsApp</a>
+        <button class="btn ghost" id="dQr">${ICON.down} Download QR</button>
+      </div>
+      <div class="done-qr"><div class="qr">${qrSvg(url)}</div><p class="small muted">Print it for the tables so guests can scan and join.</p></div>
+      <div class="done-next"><a class="btn red lg arrow" href="#/booth/${ev.id}">Take the first photo</a><a class="link" href="#/event/${ev.id}">Go to your event</a></div>
+    </div></div></div>`;
+}
+async function bindCreated(id) {
+  const ev = getEv(id); if (!ev) return;
+  $("#dCopy").onclick = async () => { try { await navigator.clipboard.writeText($("#dLink").value); toast("Link copied"); } catch { $("#dLink").select(); toast("Press Ctrl+C to copy"); } };
+  $("#dQr").onclick = () => { const svg = $(".done-qr svg"); if (!svg) return toast("QR code isn't available offline."); download("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.outerHTML), `${slug(ev.name)}-qr.svg`); };
+  try { const mod = await import("./assets/js/card-paint.js"); await fontsReady(); const cv = await mod.paintCard(cardDesign(ev), CARD_ASSETS); const c = $("#doneCover"); if (c) { c.getContext("2d").drawImage(cv.cover, 0, 0); $(".done").classList.add("go"); } } catch {}
+}
+
 /* ---------- settings ---------- */
 function tSettings(ev) {
   return `<div class="settings">
@@ -2150,6 +2504,8 @@ function tSettings(ev) {
       <div class="field"><label for="ed">Date</label><input class="input" id="ed" type="date" value="${esc(ev.date)}" style="max-width:240px"></div>
       <div class="field"><label for="ede">Description</label><textarea class="input" id="ede" maxlength="240">${esc(ev.desc)}</textarea></div>
       <button class="btn primary" id="saveD">Save changes</button></div></div>
+    <div><div class="group-h">Message for guests</div><p class="small muted" style="margin-bottom:12px">Guests can play it on the invite page and at the top of the album.</p>
+      <div class="nw-rec on-light" id="rec">${recInner(ev)}</div></div>
     <div><div class="group-h">Event filter</div><p class="small muted" style="margin-bottom:12px">Every guest starts with this filter, so the whole album looks like one set. Guests can still change it.</p>
       <div class="choice-grid"><button class="choice ${!ev.filter ? "on" : ""}" data-sfil=""><b>Guests choose</b><span>No default</span></button>${FILTERS.slice(1).map(f => `<button class="choice ${ev.filter === f.name ? "on" : ""}" data-sfil="${f.name}"><b>${f.name}</b><span>${f.film ? "Film look" : f.pixel ? "Pixel art" : "Colour"}</span></button>`).join("")}</div></div>
     <div><div class="group-h">Access</div><div class="choice-grid">
@@ -2165,6 +2521,7 @@ function tSettings(ev) {
 }
 function bindSettings(ev) {
   $("#saveD").onclick = () => { const n = $("#en").value.trim(); if (!n) return toast("Event name can't be empty."); ev.name = n; ev.date = $("#ed").value; ev.desc = $("#ede").value.trim(); save(); toast("Changes saved"); rerender(); };
+  const rb = $("#rec"); if (rb) mountRecorder(rb, ev, () => { save(); toast(ev.rec ? "Message saved" : "Message removed"); });
   $$("[data-sfil]").forEach(b => b.onclick = () => { ev.filter = b.dataset.sfil; save(); toast(ev.filter ? `Event filter set to ${ev.filter}` : "Guests choose their own filter"); rerender(); });
   $$("[data-sacc]").forEach(b => b.onclick = () => { ev.access = b.dataset.sacc; save(); toast("Access updated"); rerender(); });
   $$("[data-swin]").forEach(b => b.onclick = () => { ev.window = b.dataset.swin; save(); toast("Upload window updated"); rerender(); });
@@ -2187,22 +2544,11 @@ function vJoin(id) {
   if (g?.status === "approved") return redirect(`#/e/${id}`);
   if (g?.status === "pending") return vPending(ev, g);
   if (g?.status === "removed" || g?.status === "declined") return `<div class="wrap page"><div class="center-card panel" style="text-align:center"><h1>You can't join this event</h1><p class="muted">The host hasn't given you access. Contact them if you think this is a mistake.</p></div></div>`;
-  return `<div class="wrap page"><div class="center-card">
-    <div class="airmail"><div class="card-in" style="padding:30px">
-      <div style="display:flex;gap:20px;align-items:center;margin-bottom:22px"><div style="width:84px;flex:none">${stampCover(ev.cover)}</div>
-      <div><p class="small muted">${esc(ev.ownerName)} invited you to</p><h1 style="font-size:40px">${esc(ev.name)}</h1><p class="small muted">${fmtDate(ev.date)}</p></div></div>
-      ${ev.desc ? `<p class="hand" style="font-size:24px;line-height:1.2;margin-bottom:20px">${esc(ev.desc)}</p>` : ""}
-      ${!uploadsOpen(ev) ? `<p class="pill closed" style="margin-bottom:16px">Uploads are closed, but you can still view the album.</p>` : ""}
-      <form id="jf" novalidate>
-        <div class="field"><label for="jn">Your name</label><input class="input" id="jn" autocomplete="name" placeholder="How the host will see you"></div>
-        <div class="field"><label for="je">Email</label><input class="input" id="je" type="email" autocomplete="email" placeholder="name@example.com"><span class="help">Use the same email next time to come back to the album.</span><div class="err" id="jerr"></div></div>
-        <button class="btn primary lg" style="width:100%">${ev.access === "open" ? "Join the event" : "Ask to join"}</button>
-      </form>
-      <p class="tiny" style="margin-top:14px">${ev.access === "open" ? "You'll be able to add photos right away." : "The host approves each guest before they can see or add photos."} No account needed.</p>
-    </div></div></div></div>`;
+  return `<div class="wrap page">${inviteBody(ev, false)}</div>`;
 }
 function bindJoin(id) {
   const f = $("#jf"); if (!f) return bindPendingBtns(id);
+  const evj = getEv(id); if (evj && evj.bg != null) mountInvite($("#inv"), cardDesign(evj));
   f.onsubmit = e => {
     e.preventDefault(); const ev = getEv(id);
     const name = $("#jn").value.trim(), email = $("#je").value.trim().toLowerCase();
@@ -2283,6 +2629,7 @@ function redirect(h) { setTimeout(() => location.hash = h); return ""; }
 function vNotFound() { return `<div class="wrap page"><div class="empty"><h3>We couldn't find that page</h3><p>The link may be wrong, or the event was deleted.</p><a class="btn primary" href="#/">Go to the home page</a></div></div>`; }
 function rerender() { const y = scrollY; render(); scrollTo(0, y); }
 function render() {
+  const oldRec = document.getElementById("rec"); if (oldRec && oldRec.cleanup) oldRec.cleanup();
   boothTeardown();
   document.body.classList.remove("booth-mode", "wizard-mode");
   document.body.classList.toggle("landing", !location.hash.replace(/^#\/?/, "").split("?")[0]);
@@ -2301,13 +2648,14 @@ function render() {
       ({ gallery: () => bindGallery(ev, true), journal: () => bindJournal(ev, true), guests: () => bindPeople(ev), requests: () => bindPeople(ev), share: () => bindShare(ev), settings: () => bindSettings(ev) }[b || "gallery"] || (() => {}))(); };
   }
   else if (r === "join") { html = vJoin(a); bind = () => bindJoin(a); }
+  else if (r === "created") { html = vCreated(a); bind = () => bindCreated(a); }
   else if (r === "e") { html = vGuestEvent(a, b || "gallery"); bind = () => { const ev = getEv(a); if (!ev) return; bindBlocked(); const bh = $("#backHost"); if (bh) bh.onclick = () => sessionStorage.removeItem("klik.asGuest");
       if ((b || "gallery") === "journal") bindJournal(ev, false); else bindGallery(ev, false); }; }
   else if (r === "view") { html = vPublicView(a); bind = () => { const ev = getEv(a); if (ev) bindGallery(ev, false); }; }
   else if (r === "explore") { html = vExplore(); }
   else if (r === "booth") { document.body.classList.add("booth-mode"); html = vBooth(a); bind = () => boothInit(a); }
   else html = vNotFound();
-  app.innerHTML = html; bind();
+  app.innerHTML = html; bind(); bindRecPlayers(app);
   if (current !== path) { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); else scrollTo(0, 0); current = path; }
   if (!$(".f-logo svg")) { const fl = $(".f-logo"); if (fl) fl.innerHTML = logoSvg(40); }
   document.title = r === "booth" ? "KLIK — Booth" : "KLIK — One album for every photo from the day";
